@@ -1,6 +1,6 @@
 name: "Whisper ASR Webservice"
 description: "Automatic subtitle generation using OpenAI Whisper via the whisper-asr-webservice. Processes audio in chunks for low memory usage. Can be used as a subtitle provider in Bazarr."
-version: "1.0.0"
+version: "2.0.1"
 slug: "whisper-asr"
 init: false
 arch:
