@@ -2,7 +2,9 @@ name: App updates
 
 # Bumps the version of apps that follow a moving image tag when their
 # upstream has a new release (see .github/app-updates.yaml), so Home
-# Assistant offers the update. Commits straight to the default branch.
+# Assistant offers the update. main only takes changes through a pull
+# request, so the bumps go to the app-updates/auto branch, into a pull
+# request that this workflow then merges.
 on:
   schedule:
     - cron: "37 4 * * *"
@@ -19,6 +21,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: app-updates
@@ -28,9 +31,9 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -49,11 +52,25 @@ jobs:
           [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
           python .github/scripts/app_updates.py "${args[@]}"
 
-      - name: Push
+      - name: Merge the updates through a pull request
         if: ${{ always() && inputs.dry_run != true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -n "$(git log origin/${GITHUB_REF_NAME}..HEAD --oneline)" ]; then
-            git push origin HEAD:${GITHUB_REF_NAME}
-          else
-            echo "Nothing to push"
+          base="$GITHUB_REF_NAME"
+          if [ -z "$(git log "origin/$base..HEAD" --oneline)" ]; then
+            echo "Nothing to update"
+            exit 0
           fi
+          branch="app-updates/auto"
+          title="Update $(git log "origin/$base..HEAD" --reverse --format=%s | sed 's/: update to / /' | paste -sd, - | sed 's/,/, /g')"
+          body="$(git log "origin/$base..HEAD" --reverse --format='- %s')"
+          git push --force origin "HEAD:refs/heads/$branch"
+          pr="$(gh pr list --head "$branch" --base "$base" --state open --json number --jq '.[0].number')"
+          if [ -z "$pr" ]; then
+            gh pr create --head "$branch" --base "$base" --title "$title" --body "$body"
+            pr="$(gh pr list --head "$branch" --base "$base" --state open --json number --jq '.[0].number')"
+          else
+            gh pr edit "$pr" --title "$title" --body "$body"
+          fi
+          gh pr merge "$pr" --squash --delete-branch --subject "$title" --body "$body"
