@@ -42,6 +42,9 @@ apps:
   whisper-pro-asr:
     source: github-tag
     repo: ventura8/Whisper-Pro-ASR
+  whisper-pro-asr-cpu:
+    source: github-tag
+    repo: ventura8/Whisper-Pro-ASR
   simposter:
     source: github-file
     repo: PJGitHub9/Simposter

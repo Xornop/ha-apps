@@ -12,7 +12,8 @@ A curated collection of custom Apps designed to extend the capabilities of your 
 | --- | --- |
 | **Subgen** | Automatic subtitle generation for your media library using Whisper AI. |
 | **Whisper ASR** | Not maintained. It works, but my Subgen app can handle larger movies - Whisper ASR addon is faster though, so recommended for TV series. |
-| **Whisper Pro ASR** | Basically the same as above, but this adds a couple features like chunking to save on RAM usage. Has not been stress tested but works fine |
+| **Whisper Pro ASR** | Basically the same as above, but this adds a couple features like chunking to save on RAM usage. Has not been stress tested but works fine. Includes the GPU options, which makes it big (about 30 GB). |
+| **Whisper Pro ASR (CPU)** | Whisper Pro ASR on the CPU only, at about 5 GB instead of 30 GB. |
 | **Prefetcharr** | Automatically search for the next season of a TV series in Sonarr as soon as you reach the end of the currently downloaded season. |
 | **Gluetun** | A secure VPN/Wireguard routing service, optimized for seamless integration with `*arr` stacks. |
 | **HA Gatekeeper** | Provides a web adress that a non-HA user can visit to trigger an action in your home - with login and long lived access tokens |
@@ -46,7 +47,7 @@ Alternatively, click this button:
 
 ### ⏳ Installing or updating takes a while
 
-Most of these apps are built on your own Home Assistant machine when you install or update them, and Home Assistant shows no progress while it builds: the progress stays at 0% until it's done. Some apps download a big image first (Whisper ASR alone is almost 1 GB), so an install or update can easily take 10 to 20 minutes. Don't worry: as long as the Supervisor log (**Settings** > **System** > **Logs**, then **Supervisor** in the top right) shows no errors, it's going fine and is simply still busy.
+Most of these apps are built on your own Home Assistant machine when you install or update them, and Home Assistant shows no progress while it builds: the progress stays at 0% until it's done. Some apps download a big image first (Whisper ASR is almost 1 GB, Whisper Pro ASR about 9.5 GB), so an install or update can easily take 10 to 20 minutes. Don't worry: as long as the Supervisor log (**Settings** > **System** > **Logs**, then **Supervisor** in the top right) shows no errors, it's going fine and is simply still busy.
 
 ---
 

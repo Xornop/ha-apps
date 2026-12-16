@@ -1,0 +1,32 @@
+name: "Whisper Pro ASR (CPU)"
+description: "Whisper Pro ASR on the CPU only: the much smaller cpu edition of ventura8/whisper-pro-asr (about 5 GB instead of 30 GB). Bazarr-compatible ASR webservice with chunked processing for long files."
+version: "1.6.2"
+slug: "whisper-pro-asr-cpu"
+init: false
+arch:
+  - amd64
+
+ports:
+  9000/tcp: 9002
+ports_description:
+  9000/tcp: "ASR webservice port (use this in Bazarr)"
+
+options:
+  ASR_MODEL: "Systran/faster-whisper-small"
+  ASR_DEVICE: "CPU"
+  ASR_COMPUTE_TYPE: "int8"
+  ASR_BEAM_SIZE: "5"
+  ASR_BATCH_SIZE: "1"
+  ENABLE_VOCAL_SEPARATION: false
+  ENABLE_LD_PREPROCESSING: true
+  DEBUG: false
+
+schema:
+  ASR_MODEL: "str"
+  ASR_DEVICE: "list(CPU)"
+  ASR_COMPUTE_TYPE: "list(AUTO|int8|float32)"
+  ASR_BEAM_SIZE: "str"
+  ASR_BATCH_SIZE: "str"
+  ENABLE_VOCAL_SEPARATION: "bool"
+  ENABLE_LD_PREPROCESSING: "bool"
+  DEBUG: "bool"
