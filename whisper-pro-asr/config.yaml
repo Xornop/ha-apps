@@ -5,7 +5,6 @@ slug: "whisper-pro-asr"
 init: false
 arch:
   - amd64
-  - aarch64
 
 ports:
   9000/tcp: 9000

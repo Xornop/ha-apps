@@ -6,27 +6,35 @@ echo "==============================================="
 
 OPTIONS_FILE="/data/options.json"
 
+# Read an option from options.json, with a default. Python is in the image
+# already, so no jq (and no apt-get at build time) is needed.
+opt() {
+    python3 - "$OPTIONS_FILE" "$1" "$2" <<'PY'
+import json, sys
+path, key, default = sys.argv[1:]
+try:
+    value = json.load(open(path)).get(key)
+except Exception:
+    value = None
+if isinstance(value, bool):
+    value = str(value).lower()
+print(default if value in (None, "") else value)
+PY
+}
+
 if [ -f "$OPTIONS_FILE" ]; then
     echo "[Whisper Pro ASR] Reading configuration from HA addon options..."
-    ASR_MODEL=$(jq -r '.ASR_MODEL // "Systran/faster-whisper-small"' "$OPTIONS_FILE")
-    ASR_DEVICE=$(jq -r '.ASR_DEVICE // "CPU"' "$OPTIONS_FILE")
-    ASR_COMPUTE_TYPE=$(jq -r '.ASR_COMPUTE_TYPE // "int8"' "$OPTIONS_FILE")
-    ASR_BEAM_SIZE=$(jq -r '.ASR_BEAM_SIZE // "5"' "$OPTIONS_FILE")
-    ASR_BATCH_SIZE=$(jq -r '.ASR_BATCH_SIZE // "1"' "$OPTIONS_FILE")
-    ENABLE_VOCAL_SEPARATION=$(jq -r '.ENABLE_VOCAL_SEPARATION // "false"' "$OPTIONS_FILE")
-    ENABLE_LD_PREPROCESSING=$(jq -r '.ENABLE_LD_PREPROCESSING // "true"' "$OPTIONS_FILE")
-    DEBUG=$(jq -r '.DEBUG // "false"' "$OPTIONS_FILE")
 else
     echo "[Whisper Pro ASR] No options.json found, using defaults..."
-    ASR_MODEL="Systran/faster-whisper-small"
-    ASR_DEVICE="CPU"
-    ASR_COMPUTE_TYPE="int8"
-    ASR_BEAM_SIZE="5"
-    ASR_BATCH_SIZE="1"
-    ENABLE_VOCAL_SEPARATION="false"
-    ENABLE_LD_PREPROCESSING="true"
-    DEBUG="false"
 fi
+ASR_MODEL=$(opt ASR_MODEL Systran/faster-whisper-small)
+ASR_DEVICE=$(opt ASR_DEVICE CPU)
+ASR_COMPUTE_TYPE=$(opt ASR_COMPUTE_TYPE int8)
+ASR_BEAM_SIZE=$(opt ASR_BEAM_SIZE 5)
+ASR_BATCH_SIZE=$(opt ASR_BATCH_SIZE 1)
+ENABLE_VOCAL_SEPARATION=$(opt ENABLE_VOCAL_SEPARATION false)
+ENABLE_LD_PREPROCESSING=$(opt ENABLE_LD_PREPROCESSING true)
+DEBUG=$(opt DEBUG false)
 
 export ASR_MODEL="${ASR_MODEL}"
 export ASR_DEVICE="${ASR_DEVICE}"
@@ -39,9 +47,12 @@ export DEBUG="${DEBUG}"
 export WHISPER_TEMP_DIR="/tmp/whisper"
 
 # Persist model cache across restarts via HA's persistent /data folder
+# (the image has its own /app/model_cache folder, which is replaced by a link;
+# without it the models were downloaded again every time the app was rebuilt).
 mkdir -p /data/model_cache
-if [ ! -e /app/model_cache ]; then
-    ln -s /data/model_cache /app/model_cache 2>/dev/null || true
+if [ ! -L /app/model_cache ]; then
+    rm -rf /app/model_cache
+    ln -s /data/model_cache /app/model_cache
 fi
 
 echo "[Whisper Pro ASR] Starting with:"

@@ -4,6 +4,8 @@ This App runs [ventura8/whisper-pro-asr](https://github.com/ventura8/Whisper-Pro
 
 This image is marketed primarily for Whisper Large-V3 on GPU/NPU hardware, but the model is fully configurable via `ASR_MODEL` and works on CPU with smaller models like `small` or `tiny` using `int8` compute.
 
+> **Only using the CPU?** Install **Whisper Pro ASR (CPU)** instead: the same App on upstream's `cpu` edition, about 5 GB instead of 30 GB. This App uses the `full` edition, which includes CUDA, ROCm and Intel support.
+
 **Status: experimental.** This App was built without direct access to the image's internals, so `run.sh` auto-detects the app's entry point at startup. If it fails to start, check the App logs — they will show a filesystem listing to help pinpoint the correct path, which can then be hardcoded into `run.sh`.
 
 ## Installation
@@ -12,7 +14,7 @@ This image is marketed primarily for Whisper Large-V3 on GPU/NPU hardware, but t
 2. Click on the **three dots** (top right) → **Repositories**
 3. Add `https://github.com/Xornop/ha-apps`
 4. Search for **Whisper Pro ASR** and install the App
-5. Install can take a couple minutes and might seem stuck on installing. The library is fairly large and will be downloaded entirely (takes up over 15 GB of storage). If installation has failed, it will show in your logs, otherwise be patient!
+5. Install takes a while (easily 20 minutes or more) and seems stuck at 0% all that time: Home Assistant shows no progress while it builds the App. The image is upstream's `full` edition, which is very large: about 9.5 GB to download and 30 GB of storage. If installation has failed, it will show in your logs, otherwise be patient!
 
 ## Settings
 
@@ -41,7 +43,8 @@ This image is marketed primarily for Whisper Large-V3 on GPU/NPU hardware, but t
 
 ## Notes
 
-- Model cache persists across restarts via `/data/model_cache` (mapped from the App's persistent storage).
+- Model cache persists across restarts and rebuilds via `/data/model_cache` (the App's persistent storage).
+- Upstream's check of a downloaded Faster-Whisper model wrongly demands `preprocessor_config.json`, which only the large-v3 models have, so since upstream 1.3.0 every other model (such as the default `small`) failed with `Could not provision Whisper`. The App leaves that file out of the check, so these models load again.
 - On first start, the App downloads the selected model. This may take a while depending on model size.
 - This is a third-party image not affiliated with SubGen or the official whisper-asr-webservice project. Behavior and stability are less established — treat this as an experiment, especially for very long files.
 - If the App fails to start, check the logs for the filesystem listing that `run.sh` prints, find where `whisper_server.py` (or equivalent) actually lives, and update the `candidate` paths in `run.sh` accordingly.
