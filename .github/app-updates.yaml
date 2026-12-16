@@ -1,0 +1,42 @@
+# Apps whose Dockerfile follows a moving image tag (latest, cpu, a branch).
+# Once a day .github/workflows/app-updates.yml looks up the newest upstream
+# version of each one and, when it's newer than the app's `version`, writes
+# it into config.yaml (and the io.hass.version label, if the Dockerfile has
+# one). Home Assistant then offers the update, and updating rebuilds the app,
+# which pulls the newest image.
+#
+# Apps that pin a specific upstream version (gluetun, slskd) aren't listed
+# on purpose: those are bumped by hand.
+#
+# Sources:
+#   github-tag:  newest release tag of `repo` (pre-releases such as -rc or
+#                -beta are skipped; a leading "v" is dropped)
+#   github-file: `regex` (first group) in `path` on `branch` of `repo`
+apps:
+  droppedneedle:
+    source: github-tag
+    repo: DroppedNeedle/DroppedNeedle
+  prefetcharr:
+    source: github-tag
+    repo: p-hueber/prefetcharr
+  qdirstat:
+    source: github-tag
+    repo: jlesage/docker-qdirstat
+  subgen:
+    source: github-file
+    repo: McCloudS/subgen
+    branch: main
+    path: subgen.py
+    regex: "subgen_version = '([^']+)'"
+  whisper-asr:
+    source: github-tag
+    repo: ahmetoner/whisper-asr-webservice
+  whisper-pro-asr:
+    source: github-tag
+    repo: ventura8/Whisper-Pro-ASR
+  simposter:
+    source: github-file
+    repo: PJGitHub9/Simposter
+    branch: simposter-v2
+    path: frontend/src/version.ts
+    regex: "APP_VERSION = 'v?([^']+)'"

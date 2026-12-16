@@ -1,0 +1,59 @@
+name: App updates
+
+# Bumps the version of apps that follow a moving image tag when their
+# upstream has a new release (see .github/app-updates.yaml), so Home
+# Assistant offers the update. Commits straight to the default branch.
+on:
+  schedule:
+    - cron: "37 4 * * *"
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Only this app (folder name); empty for all"
+        required: false
+        default: ""
+      dry_run:
+        description: "Only report, change nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-updates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pyyaml packaging
+
+      - name: Check for updates
+        env:
+          APP: ${{ inputs.app }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898929+github-actions[bot]@users.noreply.github.com"
+          args=()
+          [ -n "$APP" ] && args+=(--app "$APP")
+          [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
+          python .github/scripts/app_updates.py "${args[@]}"
+
+      - name: Push
+        if: ${{ always() && inputs.dry_run != true }}
+        run: |
+          if [ -n "$(git log origin/${GITHUB_REF_NAME}..HEAD --oneline)" ]; then
+            git push origin HEAD:${GITHUB_REF_NAME}
+          else
+            echo "Nothing to push"
+          fi
