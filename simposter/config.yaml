@@ -1,0 +1,39 @@
+name: "Simposter"
+version: "1.9.118"
+slug: simposter
+description: >-
+  Template-based poster generation for Plex, Jellyfin, Emby and Silo, or
+  overlays on the posters you already have, with Seerr requesters,
+  Maintainerr leaving dates, ratings and badges.
+url: "https://github.com/Xornop/ha-apps/tree/main/simposter"
+# Simposter only publishes an amd64 image.
+arch:
+  - amd64
+init: false
+startup: application
+boot: auto
+ports:
+  8003/tcp: 8003
+ports_description:
+  8003/tcp: "Simposter web UI"
+webui: "http://[HOST]:[PORT:8003]"
+panel_icon: mdi:image-frame
+# Simposter keeps everything (database, rendered posters, uploads, logs) in
+# /config; addon_config maps the app's own folder there, so it's in backups.
+map:
+  - addon_config:rw
+  - share:rw
+backup: hot
+# Only log_level has a default: the other options are optional and left out
+# until set ("" isn't a valid url, so empty defaults would block saving).
+options:
+  log_level: "INFO"
+schema:
+  log_level: list(DEBUG|INFO|WARNING|ERROR)
+  tmdb_api_key: password?
+  tvdb_api_key: password?
+  fanart_api_key: password?
+  plex_url: url?
+  plex_token: password?
+  jellyfin_url: url?
+  jellyfin_api_key: password?
