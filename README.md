@@ -21,6 +21,7 @@ A curated collection of custom Apps designed to extend the capabilities of your 
 | **QDirStat** | Disk usage analyzer. Browse a treemap of your storage right from the sidebar and find out what is eating your disk space. |
 | **HA Guest panel** | Allow local access to certain specified HA entities without requiring login. |
 | **HA mDNS Aliases** | Get more mDNS adresses for your local network to point at your HA instance. |
+| **Simposter** | Custom posters for Plex, Jellyfin, Emby and Silo, or overlays on the posters you already have: who requested it in Seerr, Maintainerr leaving dates, ratings, resolution badges and more. amd64 only. |
 
 ---
 
