@@ -45,6 +45,12 @@ Alternatively, click this button:
 
 ---
 
+## 🔄 Updates
+
+Apps that run an upstream image on a moving tag (such as `latest`) are checked once a day. When the upstream project has a new release, the app's version is raised to match, Home Assistant offers the update, and updating pulls the newest image. Which apps are checked, and where each one's version comes from, is listed in [`.github/app-updates.yaml`](.github/app-updates.yaml). Apps that pin a specific upstream version are updated by hand.
+
+---
+
 ## 🛠️ Support & Contributions
 
 If you encounter any issues or have feature requests, feel free to open an issue or submit a pull request in this repository.
