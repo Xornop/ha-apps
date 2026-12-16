@@ -6,23 +6,31 @@ echo "==============================================="
 
 OPTIONS_FILE="/data/options.json"
 
+# Read an option from options.json, with a default. Python is in the image
+# already, so no jq (and no apt-get at build time) is needed.
+opt() {
+    python3 - "$OPTIONS_FILE" "$1" "$2" <<'PY'
+import json, sys
+path, key, default = sys.argv[1:]
+try:
+    value = json.load(open(path)).get(key)
+except Exception:
+    value = None
+print(default if value in (None, "") else value)
+PY
+}
+
 if [ -f "$OPTIONS_FILE" ]; then
     echo "[Whisper ASR] Reading configuration from HA addon options..."
-    ASR_MODEL=$(jq -r '.ASR_MODEL // "small"' "$OPTIONS_FILE")
-    ASR_ENGINE=$(jq -r '.ASR_ENGINE // "faster_whisper"' "$OPTIONS_FILE")
-    ASR_COMPUTE_TYPE=$(jq -r '.ASR_COMPUTE_TYPE // "int8"' "$OPTIONS_FILE")
-    WHISPER_LANG=$(jq -r '.WHISPER_LANG // "ja"' "$OPTIONS_FILE")
-    WHISPER_TASK=$(jq -r '.WHISPER_TASK // "translate"' "$OPTIONS_FILE")
-    ASR_PORT=$(jq -r '.ASR_PORT // "9001"' "$OPTIONS_FILE")
 else
     echo "[Whisper ASR] No options.json found, using defaults..."
-    ASR_MODEL="small"
-    ASR_ENGINE="faster_whisper"
-    ASR_COMPUTE_TYPE="int8"
-    WHISPER_LANG="ja"
-    WHISPER_TASK="translate"
-    ASR_PORT="9001"
 fi
+ASR_MODEL=$(opt ASR_MODEL small)
+ASR_ENGINE=$(opt ASR_ENGINE faster_whisper)
+ASR_COMPUTE_TYPE=$(opt ASR_COMPUTE_TYPE int8)
+WHISPER_LANG=$(opt WHISPER_LANG ja)
+WHISPER_TASK=$(opt WHISPER_TASK translate)
+ASR_PORT=$(opt ASR_PORT 9001)
 
 export LOG_LEVEL="debug"
 export ASR_MODEL_PATH="/data/models"
