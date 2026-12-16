@@ -44,6 +44,10 @@ Alternatively, click this button:
 
 [![Open your Home Assistant instance and show the add app repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fxornop%2Fha-apps)
 
+### ⏳ Installing or updating takes a while
+
+Most of these apps are built on your own Home Assistant machine when you install or update them, and Home Assistant shows no progress while it builds: the progress stays at 0% until it's done. Some apps download a big image first (Whisper ASR alone is almost 1 GB), so an install or update can easily take 10 to 20 minutes. Don't worry: as long as the Supervisor log (**Settings** > **System** > **Logs**, then **Supervisor** in the top right) shows no errors, it's going fine and is simply still busy.
+
 ---
 
 ## 🔄 Updates
