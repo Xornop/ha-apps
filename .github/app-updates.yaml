@@ -12,6 +12,12 @@
 #   github-tag:  newest release tag of `repo` (pre-releases such as -rc or
 #                -beta are skipped; a leading "v" is dropped)
 #   github-file: `regex` (first group) in `path` on `branch` of `repo`
+#
+# Each update also adds the upstream release notes to the app's
+# CHANGELOG.md, which Home Assistant shows in the update dialog. They come
+# from `changelog` (a changelog file in `repo`, on `branch` or main) when
+# set, otherwise from the GitHub releases of `repo` (github-tag) or, with
+# neither, as a link to the upstream commits.
 apps:
   droppedneedle:
     source: github-tag
@@ -19,6 +25,7 @@ apps:
   prefetcharr:
     source: github-tag
     repo: p-hueber/prefetcharr
+    changelog: CHANGELOG.md
   qdirstat:
     source: github-tag
     repo: jlesage/docker-qdirstat
@@ -31,6 +38,7 @@ apps:
   whisper-asr:
     source: github-tag
     repo: ahmetoner/whisper-asr-webservice
+    changelog: CHANGELOG.md
   whisper-pro-asr:
     source: github-tag
     repo: ventura8/Whisper-Pro-ASR
@@ -40,3 +48,4 @@ apps:
     branch: simposter-v2
     path: frontend/src/version.ts
     regex: "APP_VERSION = 'v?([^']+)'"
+    changelog: CHANGELOG.md
