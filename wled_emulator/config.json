@@ -1,0 +1,70 @@
+{
+  "name": "WLED Emulator",
+  "version": "1.0.0",
+  "slug": "wled_emulator",
+  "description": "Emuleert meerdere WLED-controllers, elk met een eigen IP, en stuurt de kleur gethrottled naar Zigbee-lampen",
+  "arch": [
+    "amd64",
+    "aarch64",
+    "armv7"
+  ],
+  "startup": "application",
+  "boot": "auto",
+  "init": false,
+  "host_network": true,
+  "homeassistant_api": true,
+  "options": {
+    "lamps": [
+      {
+        "name": "WLED Lamp 1",
+        "entity": "light.jouw_zigbee_lamp",
+        "ip": "",
+        "http_port": 8080,
+        "max_fps": 4,
+        "led_count": 30,
+        "brightness_from_color": true,
+        "turn_off_on_black": false,
+        "off_threshold": 10,
+        "min_change": 6,
+        "min_brightness": 0,
+        "max_brightness": 100,
+        "color_mode": "average"
+      }
+    ],
+    "max_total_fps": 6,
+    "udp_port": 21324,
+    "ddp_port": 4048,
+    "mdns": true,
+    "host_ip": "",
+    "log_level": "info"
+  },
+  "schema": {
+    "lamps": [
+      {
+        "name": "str",
+        "entity": "str",
+        "ip": "str?",
+        "http_port": "port",
+        "max_fps": "int(1,4)?",
+        "led_count": "int(1,1000)?",
+        "brightness_from_color": "bool?",
+        "turn_off_on_black": "bool?",
+        "off_threshold": "int(0,255)?",
+        "min_change": "int(0,50)?",
+        "min_brightness": "int(0,100)?",
+        "max_brightness": "int(1,100)?",
+        "color_mode": "list(average|dominant)?"
+      }
+    ],
+    "max_total_fps": "int(1,20)",
+    "udp_port": "port",
+    "ddp_port": "port",
+    "mdns": "bool",
+    "host_ip": "str?",
+    "log_level": "list(error|warning|info|debug|trace)"
+  },
+  "privileged": [
+    "NET_ADMIN",
+    "NET_RAW"
+  ]
+}
