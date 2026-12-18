@@ -1,5 +1,134 @@
 # Changelog
 
+## 1.9.134
+
+### Upstream [1.9.134](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+`pr-116-test` branch. More animations and small touches across the app. All of them only play with **Settings → Advanced → UI animations** on, and none on systems set to reduce motion. Nothing works differently.
+
+#### Changed
+- **Buttons** give a little under a press (Batch Edit's bar, the app's accent and outline buttons, small buttons and chips).
+- **Batch Edit:**
+  - The three mode cards lift under the pointer and the picked one glows; the options below rise in when you switch.
+  - The bar at the bottom slides up when you pick titles, and the "selected" count pops when it changes.
+  - While an import or batch runs, a light sweeps across the bar's button and the progress bar. The button now keeps the longer progress line from v1.9.133 to one line (the full line shows when you point at it), with or without animations.
+  - Each title's result slides in as it finishes; the closing "Done: …" line rises in with a glow, and an error gives a small shake. A finished step's tick pops in the Import steps.
+- **Unsaved changes:** the Unsaved marks pop in (Settings header, a library's card, the dots in a library's side menu), the amber edge draws down a changed section of a library's window, and Settings sections ease into their amber look.
+- **Settings:** the accent bar beside the open section grows in (sideways on phones), sections fade in when you switch, the Saved line rises in with a glow, and a save error shakes.
+- **Side menu:** the accent bar beside the open page grows in.
+- **List view:** rows fade in a few at a time and ease their highlight.
+- **Title cards** on a show's page pop in like poster cards and lift under the pointer.
+- **Toasts and the Activity panel:** the success tick draws itself in toasts and on the Activity pill when a job finishes, and a toast's cross draws in.
+
+### Upstream [1.9.133](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+`pr-116-test` branch. Clearer MediUX import progress, and plainer wording for what happens when a new show or movie is added.
+
+#### Changed
+- **The MediUX import says what it's doing.** The Activity panel, the pill and Batch Edit's bottom bar used to show only "Importing MediUX sets (1 title)" and "0 of 1". Now:
+  - The job is called **Importing MediUX sets for 3 shows** (or movies).
+  - While it runs, the line shows the title and its step, e.g. **Fallout (1 of 3): Sending 24 title cards · 6 pieces sent so far**. Steps: looking for a set (from your creators, a named creator or the most popular), using a creator's set, sending the poster and season posters, title cards, logo, backdrop, square art or thumb art, looking at your other creators' sets for missing pieces, filling pieces the set doesn't have, and filling a title that has no set.
+  - When it ends: **Done: 2 shows got a set, 1 filled while waiting for a set, 1 skipped · 9 pieces sent, 2 filled with a preset**, plus how many titles had errors. Batch Edit says the skipped ones are listed below with the reason.
+  - The Activity panel's line wraps to two lines instead of being cut off, and its count reads "0 of 3 done".
+  - Behind it: `mediux_follow.import_set` and `apply_to_titles` report steps through a new `on_step` callback; `/api/mediux-follow/batch` adds `current`, `step`, `index`, `sent`, `filled`, `now_line` and `finish_line`. Test: `tests/test_import_progress.py`.
+- **"When should new shows get their artwork?" is now "What happens when a new show is added?"** (step 6 of a library's walkthrough). It explains that when Sonarr or Radarr adds a title, its webhook tells Simposter straight away and Simposter sends the artwork picked on the earlier steps.
+  - "Send posters for new shows on their own" is now **Make the poster for each new show automatically**, shown only when the poster is a Simposter design, since a MediUX or server poster is always sent for new titles. Its help says that off means new titles keep the server's poster until you make one, and that backdrops, thumb art and title cards have their own switches.
+  - "Also when a library scan finds a new show" is now **Also check for new shows when a library scan runs**, for a library Sonarr or Radarr doesn't manage or as a backup if a webhook is missed.
+  - The same wording in a library's Artwork settings: the poster's **Auto-send** is greyed out and ticked for MediUX and server posters, with a tooltip saying why; the scan option and the other Auto-send tooltips say "when Radarr or Sonarr adds a new title". Same in the library map, Help and the docs (`MEDIA_SERVERS.md`, `USER_GUIDE.md`).
+
+### Upstream [1.9.132](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+`pr-116-test` branch. A design pass on Batch Edit so its three tabs look alike. Looks and wording only; nothing works differently.
+
+#### Changed
+- **Batch Edit's tabs share one set of styles** (`components/batch/batchTabs.css`, loaded from `main.ts`). Create posters, Import from MediUX and Title cards each had their own copy, with different gaps, tick box sizes and alignment, dropdown heights (32, 34 and a taller padded box) and main buttons. Now:
+  - Boxes and their text line up the same way in every tab: 16 px tick boxes and radio buttons sitting on the first line of their text, help text under its option in the same size and colour, and the same space between options and between sections.
+  - Dropdowns and text boxes are all 34 px high with the same corners, border and text size.
+  - The main button of Create posters and Title cards is the app's usual accent button, full width, the same size in both; small buttons (Walk me through it, All options, Switch to Import from MediUX) all use the app's small button size.
+  - Warnings are the same amber box in both tabs that have one (Title cards' note on replacing followed cards was plain orange text).
+- **The page title** is **Batch Edit** for TV too (it said TV Show Batch Edit), matching the side menu.
+- **Wording**: the Create posters tab reads "Make them with a preset" (was "Render with a preset"); the Title cards tab opens with "Makes or checks the episode title cards of the selected shows in one go"; its link to the other tab reads **Switch to Import from MediUX**; Settings paths use arrows like the rest of the page; your creator order is separated with dots.
+- **Batch Edit's run summary** uses the theme's text colours in place of fixed light-blue and grey ones, so it matches the rest of the page.
+- Removed the page's old, now unused styles for the Create tab (`.checkbox-label`, `.form-control`, `.btn-process` and the like in `BatchEditView.vue` and `TvBatchEditView.vue`).
+
+### Upstream [1.9.131](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+`pr-116-test` branch. Fixes from pj's test of v1.9.130: a library's walkthrough and unsaved changes, and a simpler Batch Edit Import from MediUX.
+
+#### Fixed
+- **A library's Walk me through it opened behind the library's window** (Settings → Libraries, **Edit**). Walkthroughs now open in front of it (`GuideShell.vue`, z-index 1300 over the window's 1200), and Escape in a walkthrough closes only the walkthrough, not the window behind it (a capture listener that stops the key there).
+- **Changes in a library's window didn't show as unsaved.** The page's yellow outline sat behind the window and the footer line was plain grey. Now each changed section (Linked libraries, Artwork, Rules, Server changes) is marked **Not saved yet** with an amber edge, the side menu shows a dot beside it, the footer says what changed in amber, and the group's card says **Unsaved** once the window is closed. **Done**, the Close button, Escape or a click outside asks to **Save changes**, **Keep editing** or **Discard changes** (puts the group back as it was saved). The window compares the group with its last saved copy, which the Settings page now keeps from the moment it loads (`initialLibraryGroups` was only filled after the first change, so the window had nothing to compare with). Plex labels to remove aren't part of that check yet.
+
+#### Changed
+- **Batch Edit, Import from MediUX** is simpler:
+  - The tab opens with three steps (pick the titles, check the choices, press Import) and **What the import will do**, the choices in plain sentences. Every option is folded under **All options**, numbered in the walkthrough's order: whose sets, pieces, when a set is missing a piece, when no set is found, fill with, titles that already have MediUX artwork, overlays. The three tick boxes for titles Simposter sent to before are now one choice (start over, give them the new set, or leave them).
+  - **Walk me through it** waits until titles are picked, since it asks about them, and is also in the bar at the bottom.
+  - **Import** moved to the bar at the bottom, next to the titles you picked; it was at the top and the bar's **Go to import** only scrolled there. The bar shows a one-line summary of the choices, progress while it runs, and **See results** afterwards.
+  - The choices start on: your creator order only (no most popular fallback; most popular sets when no creators are ranked), every piece, gaps filled for now, titles with no set filled and watched, **The rule's or library's choice** as the fill, and **Start over with these choices** (`defaultChoices` in `services/batchGuide.ts`).
+  - The walkthrough's step on gaps, and the form, now say that filling or trying your other creators can mix and match, so a show's title cards may not all look alike.
+  - The walkthrough's summary and the tab's summary come from one function (`describeChoices`).
+
+### Upstream [1.9.130](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+`pr-116-test` branch. Every walkthrough and guide now looks like the rest of Simposter.
+
+#### Changed
+- **Walkthroughs share one frame** (`components/common/GuideShell.vue`): the Poster setup guide now uses the same frame as the library Artwork and Batch Edit walkthroughs. The frame uses the app's own pieces: the theme's surface and border, the main **Next** and **Use these choices** buttons in the accent style of Send to Media Server, **Back** and **Cancel** in the quiet outline style, a "Step 2 of 6" line with a progress bar, choices as selectable rows (the picked one is outlined in the accent colour, like the Send to Media Server list), grouped choices in quiet cards, warnings in the app's amber, and a summary box on the last step. Escape closes it.
+- **UI animations** (Settings → Advanced): with them on, a walkthrough fades in like the app's other windows, each step rises in, and the progress bar slides along. With them off, or with reduced motion set on your system, nothing moves.
+- **First-run setup, What's new in Simposter 2 and Tour of the pages** used fixed dark colours, so they ignored the theme. They now take their colours from the theme (Neon, Slate, Dracula, Nord, OLED and Light), and fade in like the other windows with UI animations on. Layout and wording are unchanged.
+- Batch Edit's **Walk me through it** button uses the app's outline button style.
+
+### Upstream [1.9.129](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+`pr-116-test` branch. Guided walkthroughs for a library's Artwork and for Batch Edit's Import from MediUX, in the style of the Poster setup guide.
+
+#### Added
+- **Walkthrough for a library's Artwork** (Settings → Libraries, a library's **Edit**, Artwork, **Walk me through it**; `components/settings/LibraryArtGuide.vue`): one question at a time, like the Poster setup guide. Where posters come from (Simposter design, MediUX (auto pick), Keep the server's) and what each means, what MediUX titles get until a creator has a poster, overlays, season posters, title cards, backdrop and thumb art, when new titles get their artwork, filling new seasons and episodes of followed sets, and how rules and a title's own plan win over the library. It ends with what the library will do in plain sentences. **Use these choices** fills in the Artwork box; nothing is saved until **Save Changes**. It warns when MediUX (auto pick) is picked with MediUX off or no creators ranked.
+- **Walkthrough for Batch Edit's Import from MediUX** (**Walk me through it** at the top of the tab; `components/batch/MediuxBatchGuide.vue`): whose sets, which pieces, what happens when a set lacks a piece (your other creators first, fill for now, or leave it), titles with no set, Fill with, titles that already follow a set (leave, replace, or start over), MediUX (auto pick) titles and overlays, then a plain summary. It starts on the form's current choices, and **Use these choices** fills in the form; nothing is sent until **Import**.
+
+#### Changed
+- The artwork plan's linked choices (MediUX posters bring MediUX title cards; a title card source change) live in `services/artPlanEdit.ts`, shared by the Artwork box and its walkthrough. No change in behaviour.
+
+### Upstream [1.9.128](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+`simposter-v2` branch. Title card overlays, contributed by Xornop in pull 116 (thank you!), then reworked and tested on `pr-116-test` so they work like poster overlays: their own overlay kind, title card presets, overlays on cards Simposter designs, and Maintainerr episode collections.
+
+#### Added
+- **Overlays on the server's own title cards** (`backend/title_card_overlays.py`). Title card overlays are their own kind of overlay, put in a **title card preset**, and a show gets that preset for its title cards next to its poster preset:
+  - **Overlays page**: two lists, **Poster overlays** and **Title card overlays** (the `overlay_configs.shape` column, `"card"` or NULL for a poster; `shape` in the save request and share files, kept when a save leaves it out). **New poster overlay** / **New title card overlay** make one of the kind shown; the editor previews it in its own shape (`PREVIEW_W`/`PREVIEW_H` computed: 416x234 for a card, 380x570 for a poster) and its Poster test value is fixed to **Title card** (`episode`). A title card overlay is previewed on a TV show only (the picker lists TV libraries only) and on an **Episode** you pick: its own title card as the server has it, before Simposter's overlays (`GET /api/overlay-preview/episodes`, `GET /api/overlay-preview/episode-image`), with that episode's code, title and numbers in the text layers. The show's backdrop stands in when the episodes can't be listed. A **Full-card image** layer (the Full-poster image layer, named for title cards) stretches over the whole card; picking an image the shape of the whole card or poster (within 2%) for an **Image** layer turns it into one, and an Image layer that already has such an image offers **Stretch it over the whole title card** (an Image layer is drawn at its own pixel size, so a 1920x1080 frame on the 2000x1125 card stopped short of the edges). Text layers get an **Episode** group: `{episode_code}`, `{episode_title}`, `{episode}`, `{season_number}`.
+  - **Presets**: a title card preset has an **Overlays** tab now, offering only title card overlays (poster presets and the poster editors offer only poster overlays). They are drawn on every title card made with the preset: the server's own cards (below) and cards Simposter designs with it. The **title card designer** has them on its **Extras** tab (**Overlays**), and its preview draws them for the picked episode (the preview sends the show's TMDb id, and `/api/preview` reads that episode's values with `title_card_overlays.design_metadata()`; it used to look the TMDb id up as a server key, so no Maintainerr data matched). Saving changed overlays offers **Refresh title cards** for the shows drawn with it (`/api/overlay-refresh/by-preset` and `/run-preset` handle `template_id` `titlecard`).
+  - **Libraries**: the artwork plan's **Title cards: Keep the server's** has **Overlays: None / Overlays from <title card preset>** (group field `titleCardOverlayPresetId`, the plan's title card `overlayPresetId`). A label/tag rule's **Title cards** has **Keep the server's, with overlays** and a preset (rule piece `titlecard: {send: false, overlayPresetId}`), stacking like the rule's other pieces. The Libraries map and a show's Plan list say "Keep the server's, with overlays from <preset>" (not for Leave alone or MediUX shows, which never get them). With MediUX posters the stored choice is kept, unused, for a switch back.
+  - **Designed cards** (`title_cards._send_designed`): a card made with a title card preset (Make title cards, Send to S01E05) gets the preset's overlays drawn for that episode on each server. The card as designed is kept as its clean copy with a `title_card_overlays` record of `template_id` `titlecard-design`, so Overlay Refresh redraws it from that copy with the preset's current overlays when what they show changes (an episode joining a Maintainerr collection), and puts the design back when nothing applies. A card sent from the designer with overlays the preset doesn't have saved is kept as sent (its record has no preset). Turning a library's server-card overlays off leaves designed cards alone, and the run fetches fresh Maintainerr/Seerr/list data for their presets too (`prepare_states`).
+  - Drawn on each episode's own image at 16:9 (`overlay_only.render_overlay_only()` takes a canvas size now). An episode is checked like a poster of its season (the show's ids, ratings and media info), and for Maintainerr against its own collections first: Maintainerr's **episode** collections are read now too (`maintainerr_data.TYPES` has `episode`, matched by the episode's server id only, `lookup_episode()`; an older Maintainerr that refuses episodes keeps the rest), then the season's and the show's. The overlay editor's preview on an episode does the same (`/api/overlay-preview-metadata` takes `episode_key`), with the Poster rule `episode`. A card where nothing applies is left as the server has it.
+  - The server's image is kept as a clean copy in `config/cache/title_card_base/`, and the overlays are always drawn on that copy. It is only downloaded again when the server's change stamp moved (Plex/Jellyfin `list_episodes()` now also return the episode's `season_key`); a new image becomes the new clean copy, the same card re-encoded is recognised by its fingerprint. One record per server and episode (table `title_card_overlays`, with the preset it was drawn with).
+  - **Overlay Refresh** does the group's title cards after its posters on whole-group runs, and picked ones on their own (keys `card:{server}:{show}:{episode}`, so **Refresh these** after a check includes them). Saving a title card overlay offers to refresh the shows whose title card preset has it (`/api/overlay-refresh/by-overlay`). New episodes get their overlays a couple of minutes after a Sonarr or Tautulli webhook, and once more 15 minutes later.
+
+… [read the rest](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+### Upstream [1.9.127](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+`simposter-v2` branch (cloud agent).
+
+#### Changed
+- **Code housekeeping, no change in behaviour.** The largest backend and frontend files are split into smaller ones. `backend/api/batch.py` -> `batch_shared.py`, `batch_render.py`, `batch_tv.py`, `batch_movie.py`; `backend/api/webhooks.py` -> `webhook_helpers.py`, `webhook_lookup.py`, `webhook_sync.py`; `backend/api/movies.py` -> `asset_cache.py`, `library_scan.py`, `local_assets.py` (their routes are included last, so the route list is unchanged). The old modules re-export every moved name. History page drift tab and retry queue logic moved to `useHistoryDrift` and `useRetryQueue`; the movie and TV Batch Edit pages share their list, filter, paging and cache code through `useBatchList` and `useLibrarySessionCache`. ARCHITECTURE.md and WORKFLOW.md point to the new files. Files changed by the title card overlays work (pull 116) were left alone.
+
+### Upstream [1.9.126](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+`simposter-v2` branch (cloud agent).
+
+#### Security
+- **Vite 8.3.5 -> 8.3.7** (GitHub advisory GHSA-p4f5-76q4-ffq7, CVE-2026-140097): the Vite dev server could run code sent to it when exposed to the network with `--host` or `server.host`. Only `npm run dev` was affected; the Docker image only uses Vite to build the frontend, so it was not. Lockfile now has rolldown 1.2.19. No app changes.
+
+### Upstream [1.9.125](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+`simposter-v2` branch (cloud agent).
+
+#### Changed
+Docs only; no app changes.
+- **Guides match the app as it is now.** README, User Guide, Getting Started, Collections & Posters, Overlays, Media Servers, Poster API and Webhooks: poster plans (Simposter design, Server poster + overlays, Keep server poster, MediUX) and how rules stack replace the old poster mode wording; Collection type (Kometa or Simposter); Presets Import and Export; Follow again; Plex label to add; Radarr/Sonarr Add webhook and Tag the titles Simposter manages; Settings pages as they are now; the setup wizard's Your existing titles step.
+- **Env vars documented:** ALLOWED_ORIGINS, WEBHOOK_SECRET, MDBLIST_API_KEY and PLEX_MOVIE_LIBRARY_NAMES.
+- **Tidied:** a repeated Presets line and collections paragraph removed, and a dead link fixed.
+
 ## 1.9.124
 
 ### Upstream [1.9.124](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
