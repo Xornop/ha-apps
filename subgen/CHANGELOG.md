@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.15
+
+### Upstream [2026.12.15](https://github.com/McCloudS/subgen/commits/main)
+
+No release notes. [View on GitHub](https://github.com/McCloudS/subgen/commits/main)
+
 ## 2026.12.14
 
 ### Upstream [2026.12.14](https://github.com/McCloudS/subgen/commits/main)
