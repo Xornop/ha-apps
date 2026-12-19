@@ -1,5 +1,115 @@
 # Changelog
 
+## 1.9.149
+
+### Upstream [1.9.149](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+#### Changed
+- Overlays page: the Poster / Title card / Thumb art overlay tabs moved out of the Your overlays header onto their own full-width row, 44 px tall, with an accent underline and count badge (they were a small segmented toggle).
+- Overlays page: Scheduler and Advanced open by default, so they show as full sections like Your overlays and Your images. They can still be collapsed.
+- Live Kometa files: roomier file cards, actions drawn as bordered buttons (Remove in red), and a status dot before each file's last result.
+
+### Upstream [1.9.148](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+#### Fixed
+- Radarr/Sonarr webhooks: the setup wizard and a Settings save no longer add library webhooks to a Radarr/Sonarr that still has an older webhook for every library (each title would have been sent twice). A note says which one and how to switch it.
+- Settings: changing a library's Radarr/Sonarr only touches that library's webhook, not every library of that kind.
+- Setup wizard: with "Add a webhook for each library" off, a library moved to another Radarr/Sonarr on the Group settings step still takes its existing webhook with it.
+- Setup wizard: an edited Simposter address now also updates the existing Simposter webhooks; an address typed without http:// gets it added, and one that isn't an address shows an error instead of being skipped.
+- Setup wizard: the address field shows the first Radarr/Sonarr's webhook address, not whichever answered last, and says when they use different ones.
+- The note after a sync says what happened: added, moved, readdressed or removed.
+
+### Upstream [1.9.147](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+#### Fixed
+- Presets: a thumb art or title card preset's Overlays tab with no overlays of that kind yet now says so, with a link that opens Overlays on the right kind (it showed only "No overlays on this preset" and no way to add one). The Overlays tab shows how many overlays the preset has.
+- Overlays page opens on poster, title card or thumb art overlays from a link (?kind=).
+
+### Upstream [1.9.146](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+#### Fixed
+- **Wizard older webhooks:** older ones ticked for removal are checked again after the new ones go in, so a webhook that became a library's own (after you moved that library) is kept and no library is left without one.
+- **"Add a webhook for each library" off now adds nothing**, also when Radarr/Sonarr already has Simposter webhooks.
+- **Simposter address:** the wizard shows the address your existing webhooks use; if you change it, every new webhook uses yours.
+- **"On Import" warning** is back on the wizard's Radarr/Sonarr cards.
+- **Settings moves a library's webhook:** changing a library's Radarr/Sonarr (or adding a library) and saving adds its webhook to the new one and removes it from the old one, where Simposter webhooks are in use.
+- **One per library, also in the API:** a library's webhook can only be added to the Radarr/Sonarr it uses.
+- **Addresses** show their path too, so two behind one reverse proxy can be told apart.
+
+### Upstream [1.9.145](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+#### Changed
+- **Simpler Radarr/Sonarr step in the wizard:** it now only connects them. Each one shows its address (host and port), with Test, the tag option, and a tick to remove older Simposter webhooks once the new ones are in. One tick, on by default, adds a webhook for each library after the next step, when each library has its Radarr or Sonarr; a note says how many were added. The per-instance Set up buttons, library lists and "Use for all" choice are gone.
+- **One Radarr or Sonarr per library:** "Not linked" is gone. A library uses the one picked for it, else the first enabled one, and saving writes that in. Webhooks, tag rules and tag syncing all go by it, and Settings lists only that library's webhooks under its Radarr/Sonarr.
+- **Addresses in lists:** the wizard's library step, Settings → Libraries and the poster setup guide show each Radarr/Sonarr as "Name (host:port)", and Settings → Media Servers shows the address next to the libraries that use it.
+
+### Upstream [1.9.144](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+#### Fixed
+- **Older webhooks reach Jellyfin/Emby libraries:** a webhook with no library in its address (or one for a removed library) now searches Plex first, then the Jellyfin/Emby libraries in your library groups, so a title in a Jellyfin-only library still gets its poster.
+- **Older webhook held for a later download:** a title found by a library's webhook earlier no longer stops the older webhook on the next download, when every library's webhook misses.
+- **No second drawing:** once the older webhook has run for a title, a library webhook that arrives late for it is skipped.
+- **Wizard webhooks with a switched-off Radarr/Sonarr:** the wizard now reads the webhooks of switched-off ones too, so a library that isn't linked still gets its webhook in the next one.
+- **Webhook docs:** "first Radarr" now says first enabled; the debugging section uses the per-library address with `&test=true`, and a wrong secret is listed as 401.
+
+### Upstream [1.9.143](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+#### Fixed
+- Setup wizard re-run: moving a library to a Radarr/Sonarr that had no webhook yet could leave the library with none. The wizard now uses the address typed on the Radarr/Sonarr step or another one's, adds every new webhook first, and removes old ones only once they're all in; if adding fails, the old ones stay and a note says so.
+- A kept older webhook could draw a title twice when one library's webhook missed it while another library's found it. The older one now runs only when every library webhook that took the title missed it, and is dropped as soon as one finds it.
+- A library set back to "Not linked" loses its webhook in the Radarr/Sonarr that no longer serves it.
+- A webhook for a library that no longer exists (`?library_id=`) searches every library instead of blocking the title.
+- Unlinked libraries go to the first enabled Radarr/Sonarr. Settings → Libraries says "Not linked" and explains that the link also picks who sends the library's webhook.
+- A Simposter behind a reverse-proxy path keeps that path when the wizard reuses an existing webhook's address.
+- Clearer message when a second Radarr/Sonarr has no library linked to it. WEBHOOKS.md now shows per-library addresses only.
+
+### Upstream [1.9.142](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+#### Fixed
+- Setup wizard: changing which Radarr/Sonarr a library uses moves its webhook on a re-run too, not only when Set up webhooks was pressed in that run. A Radarr/Sonarr left with no library loses its webhook, and a failed update shows a note instead of being dropped.
+- A library that isn't linked to a Radarr/Sonarr gets its webhook from the first one only, as the wizard and Settings show it. The group step says so beside "Not linked".
+- Webhooks with `?library_id=` in their address are recognised as that library's, and a webhook for a renamed or removed library counts as an older one.
+- An older webhook skipped because a library's webhook got the title first now runs if that library doesn't have the title, so the title still gets a poster.
+- Settings: a valid webhook is no longer offered for removal when only some libraries are checked, and adding one library's webhook lists older ones the same way as Each library.
+- Settings → Automation's webhook URL maker needs a library; it no longer makes an address for every library.
+- Webhook rate limit raised to 60 a minute, since each library has its own webhook.
+
+### Upstream [1.9.141](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+`pr-116-test` branch. Fixes from the third run of the new-user and dev-to-v2 wizard walkthroughs.
+
+#### Fixed
+- **No double drawing with an older webhook:** an older Simposter webhook with no library, kept next to the per-library ones, no longer draws and sends a title a second time. Whichever arrives first makes the poster.
+- **Unlinked libraries get a webhook:** a library not linked to any Radarr/Sonarr belongs to the first one of its kind (as the wizard shows), and to any Radarr/Sonarr nothing is linked to, also once another library is linked to it.
+- **Wizard webhooks follow the library links:** after the group step, the wizard adds the webhooks for libraries now linked to a Radarr/Sonarr and removes the ones left in the first Radarr. In Settings, a webhook for a library linked to another Radarr is listed with the older ones.
+- **One Radarr, two libraries:** the other library's webhook stops at once when Simposter already knows the title is in another library, and otherwise logs a quiet note instead of an error after its retries.
+- **Settings → Automation's webhook address** uses the library's id, and an older `?group=<name>` address counts as that library's webhook everywhere (setup check, older list, duplicates).
+- **MediUX title cards with no creators ranked** also come from the most popular set with title cards for shows whose poster is from MediUX.
+- **Wizard re-run:** the group step keeps each library's Radarr/Sonarr link and says each library keeps its plan; the last page no longer waits on a scan it didn't start.
+- **Set up webhooks** in the wizard no longer needs a default preset.
+- **Finish page:** "2 thumb art presets", with poster presets first.
+- Docs: which libraries a Radarr/Sonarr serves, older webhooks, and the URL maker.
+
+### Upstream [1.9.140](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
+`pr-116-test` branch. Fixes from the second run of the new-user and dev-to-v2 wizard walkthroughs.
+
+#### Changed
+- **A webhook for each library:** the setup wizard, the v2 tour and Settings → Media Servers add one Radarr/Sonarr webhook per library, named after it (e.g. "Simposter (Movies)"). There's no longer an all-libraries webhook. A Radarr serving two libraries gets one for each, and each finds the title only in its own library. Older webhooks with no library (the earlier all-libraries kind, or one with a preset) keep working and are offered for removal so a title isn't drawn twice. Settings → Automation's URL maker picks a library too.
+- **Wizard's last page** lists the presets that are really in Presets now, shows the default poster preset by name, says MediUX and server-poster libraries keep their own posters, and on a re-run doesn't say a scan started.
+- **Group settings step intro** on a re-run says each library keeps its plan until you change it.
+
+#### Fixed
+- **Title card and thumb art ticks** in the wizard name the preset they'll use, stay off when no such preset was imported, and carry that preset into each library's plan.
+- **Thumb art tick for Silo** shows when Silo sends thumb art as the backdrop.
+- **MediUX title cards with no creators ranked** take the most popular set that has title cards.
+- **What's new** no longer pops up right after finishing the v2 tour.
+- **The v2 tour's preset import** no longer resets starter presets you edited.
+- **Scheduled scan:** saving the schedule in Settings starts or stops it right away, and an empty library pick saved as "None" no longer stops it after a restart.
+- Docs: per-library webhooks, TVDB optional, wizard button names, when the scan starts, and MediUX with no ranked creators.
+
+… and 5 older upstream releases. [View all on GitHub](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
+
 ## 1.9.134
 
 ### Upstream [1.9.134](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
