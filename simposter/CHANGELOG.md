@@ -1,5 +1,90 @@
 # Changelog
 
+## 1.9.164
+
+### Upstream [1.9.164](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
+
+#### Improvements
+- **Dependency updates** (the Dependabot updates merged on main as v1.8.105 and v1.8.106): fastapi 0.165.0 → 0.168.3 (starlette 1.11.2), uvicorn 0.54.0 → 0.58.0, apprise 2.2.0 → 2.4.0, pydantic-settings 2.16.3 → 2.16.4, PyYAML 6.0.4 → 6.0.5; vue-router 5.3.1 → 5.7.6, @vitejs/plugin-vue 6.0.8 → 6.1.2, autoprefixer 10.5.4 → 10.7.1, eslint-plugin-vue 10.10.0 → 10.13.0, vue-tsc 3.3.10 → 3.4.3. Vite stays on 8.3.7. uvicorn 0.58 only changes defaults when the optional zttp or zuvloop packages are installed; neither is. No app changes.
+
+### Upstream [1.9.163](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
+
+#### Changed
+- Artwork plan → Backdrop follows the Thumb art pattern (pj): source **Simposter design** (`design`, new in `art_plan.SOURCES`) with a **Preset** row, instead of v1.9.161's separate Design dropdown under TMDb. `design` is stored as before (`backdropSource` unset + `autoBackdropPresetId`), so sending is unchanged; **TMDb (first textless)** now always means as it is (the preset is cleared). MediUX's **Until then** offers "Make it with <backdrop preset>" (`waiting: design`, stored as `backdropWaiting` unset + `autoBackdropPresetId`). `from_legacy` shows a v1.9.161 group with a preset as `design` (or MediUX waiting `design`), `_backdrop_piece`. The Artwork walkthrough, library map and the title's plan ("Simposter design: <preset>") use the same words. Simposter design is greyed out until a backdrop preset exists.
+- Batch Edit: "Backdrop: TMDb, as it is" for no preset.
+- Tests in `tests/test_backdrop_collection_presets.py`.
+
+### Upstream [1.9.162](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
+
+#### Changed
+- Collection posters get no overlays (pj: collections shouldn't have overlays). `overlay_engine.without_overlays()` empties the overlay lists, drops a preset's legacy `overlay_config_id` and sets `no_overlays`, which `uniformlogo.py` and the overlay-cache path in `rendering.py` honour (no preset-linked overlay either). Applied to `/api/preview` (`is_collection` or template `collection`), `/api/save`, `/api/plex/send` for collections; a Jellyfin/Emby/Silo collection send never re-renders for a "Media server" overlay rule (`_editor_render_for_server`). Collection (Simposter) presets are saved and created with empty overlay lists. UI: the editor's Overlays card is hidden for collections, and Collection (Simposter) presets have no Overlays tab (Kometa presets never had one).
+- Overlay Refresh never tracks collection posters: `record_send` stops tracking (and forgets) a collection, and a group run or `prune_without_overlays` drops collection rows tracked before (`_is_collection_state`). Tests in `tests/test_collection_no_overlays.py`.
+
+### Upstream [1.9.161](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
+
+#### Added
+- **Backdrop template** (`backdrop`): presets drawn by the uniformlogo renderer on the 16:9 Thumb canvas (`canvas.for_template`, `NATIVE_16X9`), like thumb art. `POST /api/presets/backdrop-new` starts one from `BACKDROP_DEFAULTS` (the plain backdrop: no fade, no logo, no text) or a copy of a backdrop/thumb art/title card preset. The thumb art designer has a backdrop kind (`ThumbArtDesigner kind="backdrop"`), and Presets has a Backdrop group with New preset, Preview (`/api/batch-thumb-preview` with `template_id: "backdrop"`) and Design. Backdrop presets pick their backdrop with `backdrop_filter` and its fallback, as thumb art presets do, and can carry thumb art overlays.
+- Sending: `batch_art.send_designed_backdrop` renders the TMDb backdrop through the preset (once, or per copy when it has overlays) and sends it as a data URL to every copy, Plex included (`_send_backdrop` now takes `art_data`/`image_data`). Library groups have `autoBackdropPresetId` (artwork plan `backdrop.presetId`, shown as **Design** on the Backdrop row when the source is TMDb or MediUX with the TMDb one until then); Batch Edit (movies and TV) sends `backdrop_preset_id` next to Backdrops. No preset keeps the old behaviour (the backdrop as it is). MediUX backdrops are never redrawn; a title whose only backdrop is the server's own still gets nothing sent. The title's plan shows "TMDb, as <preset>".
+- **Collection (Simposter) template** (`collection`): saved looks for Simposter-type collection posters, rendered like poster presets on the 2:3 canvas, no season settings or fallbacks. `POST /api/presets/collection-new` copies a poster or collection preset. In the poster editor a collection lists Collection presets, then Poster presets (`usePresetService().collectionMode`; the picked id sets the template), and Save As from a collection saves a collection preset. Collections stay manual only: nothing automatic was added for them.
+- `GET /api/presets` leaves `backdrop` and `collection` out unless `include_thumb=1` (`NOT_POSTER_TEMPLATES`), so poster pickers don't list them; exports, the tour, onboarding's summary and the thumb art editor know both. Tests in `tests/test_backdrop_collection_presets.py`.
+
+#### Changed
+- Boxset window: with **Follow boxset** ticked the Apply button reads **Apply and follow boxset** (**Apply again and follow boxset** once applied); the title count moved to its tooltip.
+
+#### Fixed
+- Library pop-out (Settings → Libraries): Plex **Labels to remove** are compared with the saved lists (`savedRemoveLabels`, from SettingsView's snapshot), so a change marks the Server changes section and the pop-out Unsaved, closing asks to save, and Discard restores them (`reset-labels`). Before, only the page's section outline showed it, behind the pop-out.
+- Thumb art editor: title card presets were listed as poster presets to fit to 16:9 (`EXCLUDED_TEMPLATES`).
+
+### Upstream [1.9.160](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
+
+#### Added
+- Full copies of every library's artwork (`backend/full_copy.py`): posters, season posters, logos, backdrops, square art (Plex), thumb art (Jellyfin/Emby) and, optionally, episode title cards (`title_cards.episodes()`/`download()`), downloaded with each server's client four at a time, the server's own bytes kept. Each copy is a dated folder `config/backups/full-copies/<id>/` with `copy.json` and one folder per library (`manifest.json` maps each file to its server, item id, art type, season/episode). A copy is written once: a clash gets the item id added, never an overwrite (the per-library backups in `api/backup.py` replace their files on every run). Uses `backup_status`, so the corner popup shows it and only one backup or restore runs at a time.
+- Setup wizard → **Your existing titles**: **Back up the artwork your servers have now** (ticked on a new install) and **Include episode title cards**, with a size estimate (`GET /api/backup/full-copy/estimate`) and free space. **Finish** starts the copy (`kind: "setup"`, shown as **Before Simposter**) before the existing-titles run; `first_run._run` waits for each group's libraries (`full_copy.pending()`/`wait_for()`) and skips a group whose libraries weren't copied because the copy stopped (`full_copy.covered()`).
+- Backup / Restore → **Full backups** (`FullBackupsPanel.vue`): list, make (`POST /api/backup/full-copy/start`), delete, browse a library's titles with their poster, and restore ticked titles, a library or everything, by art type (`/api/backup/full-copies/{id}/titles|file|count|restore`). A restore uploads to the recorded item (falling back to a single title/year match in the library for top-level art), records the drift baseline, stops Overlay Refresh tracking of restored posters (and drops the Plex refresh label), and forgets the title-card-sent record of restored title cards. Tests in `tests/test_full_copy.py`.
+
+### Upstream [1.9.159](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
+
+#### Fixed
+- No automatic posters from library scans while a new install's setup wizard is still open (`first_run.setup_finished()`, `onboarding_completed` is `"false"`), on Plex (`_new_for_auto_generate` in `api/library_scan.py`) and Jellyfin/Emby/Silo (`api/media_server.py`). A tester's log from a new install (on v1.9.157) showed the wizard's Plex scan finishing on the Group settings step, counting all 649 movies in one library as new, and auto-generate (turned on by the wizard) rendering them one by one, before the TMDb key step was done (194 failed with no key, 100 were sent to Plex in 20 minutes). v1.9.158 already makes a library's first scan a starting point; this adds the setup check, so nothing is made automatically before **Finish**. Radarr/Sonarr webhooks are unchanged. Tests in `tests/test_first_scan_baseline.py`.
+
+### Upstream [1.9.158](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
+
+#### Changed
+- Setup wizard → Performance: **Send the saved copy (faster)** is the default for new installs (`existingContentMode` ref in `OnboardingModal.vue`, and the `AutomationSettings.existingContentMode` default in `schemas.py` is now `"resend"`). A re-run of the wizard still starts from the saved choice. Saved settings from before the field existed (automation settings saved without it) are read as `"regenerate"`, which is how auto-generate and the webhooks already treated them (`_read_settings` in `api/ui_settings.py`), so no existing install changes.
+
+#### Fixed
+- **New titles only** on a new install: the Plex scan compared each title with the cache from before the scan, and on a library's first scan that cache is empty, so every title counted as new. Once the wizard had turned on auto-generate (saved on the Performance step, while the wizard's first scan is often still running), the end of that scan made a poster for every title. Now a library whose titles were all unknown before the scan is a first scan: it only records the starting point and makes no posters (`_new_for_auto_generate` in `api/library_scan.py`, movies and TV). This also covers a Plex library added later. The Jellyfin/Emby/Silo scan already skipped a library's first scan (`media_server.py`). New test `tests/test_first_scan_baseline.py`.
+
+### Upstream [1.9.157](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
+
+#### Fixed
+- Setup wizard: the Radarr/Sonarr webhooks are now added while **Next** on the Group settings step waits (`syncArrWebhooks` in `OnboardingModal.vue`), instead of in the background. When one fails (most often a Simposter address Radarr/Sonarr can't reach), the step shows which and why, once; **Back** fixes the address, **Next** again carries on without trying again. The Finish page says that some webhooks weren't added and where to add them. Before, the only sign was a toast that was gone while the next step was read.
+- The failure message names libraries that failed the same way together (`groupReasons` in `services/arrSync.ts`) instead of repeating the whole reason for each one, and only says a Radarr/Sonarr "keeps its older webhooks" when it has some.
+- Welcome to Simposter 2 tour: the Radarr and Sonarr step is now the wizard's step (`ArrStep`). Adding the first Radarr no longer switches the step to another view that hid **+ Add Sonarr** (since v1.9.99), and each Radarr/Sonarr shows its **Libraries** checkboxes, so the Libraries step's "go Back and tick the library there" is true. After the Libraries step the tour adds or moves the webhooks the same way as the wizard (`librarySyncOptions`, now shared in `services/arrSync.ts`). **Add a webhook for each library** starts unticked when Radarr/Sonarr were already connected, so stepping through still changes nothing.
+- Settings → Media Servers → Webhooks: the Simposter address starts as the one this Radarr/Sonarr's webhooks already use (as the wizard does), not the browser's address, until you type one.
+- Wording: the note about an older webhook for every library reads "A, B and C each still have ... next to them"; the wizard's Radarr step explains older one-preset webhooks only when there are some.
+
+### Upstream [1.9.156](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
+
+#### Changed
+- Settings → Media Servers, Radarr/Sonarr card: a **Libraries** list of checkboxes, one per library of its kind (movie libraries on a Radarr, TV libraries on a Sonarr, `arrLibraryRows` in `services/arrWebhook.ts`). Ticking a library sets its `arrInstanceId` to this one, moving it from another (each library still uses exactly one); a library on another one says "on <name>". Unticking sets `arrInstanceId` to `"none"` (`ARR_NONE`): the library uses no Radarr/Sonarr, so no webhook and no tags. Staged like the rest of the card (the section turns yellow, Save sends it), and after the save `syncLibraryWebhooks` moves or removes the webhook as before, where webhooks are in use. Existing links carry over as they are.
+- The card's webhook target dropdown ("Each movie library (one webhook each)") and preset dropdown are gone. **Webhooks** lists the webhooks and, for ticked libraries with none yet, one **Add webhook** button (`POST /api/arr/{id}/webhook`). Each library's webhook uses its library's design preset; older one-preset webhooks keep their preset. The list reads itself again when a save's webhook sync finishes (`simposter-arr-webhooks-synced` event).
+- Settings → Libraries → Rules: the Radarr/Sonarr is shown as text with its address and an **Edit** link that closes the window and opens that card in Media Servers (`?tab=media-servers&arr=<id>`), instead of a dropdown. Rules still use its tags.
+- Setup wizard (and the v2 tour): the Radarr & Sonarr step lists each one's libraries as the same checkboxes (`ArrStep.links()`); the Group settings step shows the link as text and writes it with the rest.
+- Backend: `arr_client.library_arr_id` returns "" for `"none"`, saving settings keeps `"none"` instead of filling in the first enabled one, the sync's prune pass (`prune_moved`) also removes the webhook of a library that now uses none, and the one-library add refuses such a library. Messages point to the Libraries list on the card instead of Settings → Libraries. New test `tests/test_arr_library_ticks.py`.
+
+### Upstream [1.9.155](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
+
+#### Changed
+- Drift detection covers collection posters, report only. A collection poster that changed on the server (scan sees a new version of a poster it had cached, `cache_collection_poster`) goes through `poster_drift.check_after_download(..., is_collection=True)`: listed under Changed Outside Simposter, and notified when the action is notify or resend. The resend action is turned into notify for collections, poster plans and overlay-only handling are skipped, and `_rerender_and_send` never redraws a collection. Collection posters are made by hand; nothing automatic puts them back. The drift list names a collection from `collection_cache`.
+
+#### Fixed
+- Setup wizard, Radarr/Sonarr step: with "Add a webhook for each library" ticked and no Simposter address (nothing typed and no existing webhook to take one from), Next stops with a message instead of moving on and adding nothing. `syncLibraryWebhooks` also reports "No Simposter address to give ..." instead of returning silently.
+- Switching to per-library webhooks when one Radarr/Sonarr fails to take its new webhooks: the others still switch over (their ticked older webhooks are removed), the one that failed keeps its older ones and is named in the message. Webhooks of libraries that moved are only removed when every Radarr (or every Sonarr) took its new ones, so a moved library never ends up with none.
+- Settings → Media Servers, webhooks: says why **Add webhook** is greyed out when the Simposter address is empty or doesn't start with http:// or https://.
+
+… and 5 older upstream releases. [View all on GitHub](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
+
 ## 1.9.149
 
 ### Upstream [1.9.149](https://github.com/PJGitHub9/Simposter/blob/pr-116-test/CHANGELOG.md)
