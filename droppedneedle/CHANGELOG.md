@@ -1,5 +1,46 @@
 # Changelog
 
+## 3.5.0
+
+### Upstream [3.5.0](https://github.com/DroppedNeedle/DroppedNeedle/releases/tag/v3.5.0)
+
+#### v3.5.0 (2026-12-21)
+
+A major release (402 commits since v3.4.0, including everything from `v3.5.0-beta.1`, `v3.5.0-beta.2`, and fixes since). Per-user libraries arrive alongside Jams for shared live listening, a 2D customisable Home board with Card Studio, compound smart playlists and filters, custom ListenBrainz-compatible scrobble servers, shared CSS themes, self-hosted LRCLIB support, a rebuilt acquisition and quality pipeline, and redesigned Settings and Profile pages.
+
+Available on Docker Hub and GHCR as `:latest`, `:beta`, and `:v3.5.0`, plus `.deb`, `.rpm`, Linux server tarballs, and the standalone web UI archive on this GitHub release.
+
+The database upgrades on first start after an automatic verified pre-upgrade backup (Settings > Backups). If you ever need to roll back to v3.4.0, restore that backup: this release includes 35 forward-only schema migrations (`0203` through `0237`).
+
+##### Breaking Changes and Channel Updates
+
+- **Docker `:dev` tag retired; `:latest` and `:beta` channels simplified.** `:latest` tracks the highest stable release only. `:beta` follows the newest release overall (beta or stable) and automatically turns on beta update notifications in-app. If you were tracking `:dev`, switch your image tag to `:latest` or `:beta`.
+- **Public Deezer API removed for metadata and previews.** Unauthenticated calls to `api.deezer.com`, `link.deezer.com`, and `cdn-images.dzcdn.net` are removed across previews, artist photos, Deemix barcode lookup, song links, and keyless top songs. Keyless top songs now use iTunes artist lookup (via MusicBrainz Apple Music links, Wikidata, or exact-artist search). Deemix downloads and user `deezer.com` links still work as before.
+- **Global identification pause switch removed.** Retired the global identification pause switch (`migration 0228`) in favour of normal background scheduling and backoff.
+
+##### New
+
+###### Libraries, playlists, and sharing
+- **Per-user libraries:** Admins can give each account its own library view across Home, Discover, search, charts, lists, Subsonic/Jellyfin apps, and playback. Listeners can add, request, and remove albums the server already holds, with admin approval flows for requests.
+- **Jams (shared live listening):** Host a Jam from the web player queue or a Subsonic app, listen in sync with the host, let participants suggest, skip, and reorder tracks, and invite guests with a share link or QR code even without an account (@m18Roboshi).
+- **Smart playlists and smart filters:** Build compound smart filter rules across tracks, albums, and artists (rating, favourite, artist, genre, year, play count, last played, date added, album artist, duration, lossless) with an inline searchable genre picker, up to 16 rules across a nested all/any level, and random, play count, rating, or last-played sorts (@phillip9933). Import Navidrome `.nsp` smart playlists into pre-filled drafts, detect smart playlists from Navidrome remotes, sync edits safely with revision checks, and expose saved smart playlists read-only in Subsonic and Jellyfin apps via an account toggle under Profile > Apps and sharing.
+- **Duplicate copies, repeated recordings, and shared ratings:** Switch Duplicates between Albums and Repeated recordings to list verified recordings held on two or more release groups (@Meliadolin). Find other copies of a verified recording, flag playlists holding another copy, rate every copy at once, and choose whether to share ratings across copies (@phillip9933).
+- **Library tables and server play totals:** Added a sortable album table, configurable track list columns, original release date sorting, and indexed server play totals for artists, albums, and tracks (@phillip9933), plus per-album cover refresh and local folder cover pickup.
+- **Shared play queue and share links:** Share one play queue between the web player and connected Subsonic apps, play share links as albums or playlists, and preview link metadata (@m18Roboshi).
+
+###### Home, appearance, and Settings
+- **Customisable Home board and Card Studio:** Arrange Home on a 2D board with drag-and-drop placement, build custom cards in the visual Card Studio or sealed code editor, hide empty cards automatically, and connect admin-configured external RSS/JSON feeds or plugin card routes.
+- **Personal and shared CSS themes:** Save custom CSS as named themes in the Profile Custom CSS rail with dirty-editor confirmation and 8-second Undo on apply, share themes with other signed-in users to apply or fork, and review, disable, re-enable, or delete shared themes from admin moderation (@Meliadolin).
+- **Redesigned Settings and Profile:** Regrouped Settings into six clear groups (Music through Connections), folded Library, Download Client, People, Look, and Server into unified rows with one save bar, moved Discover and Sidebar into Profile with cross-area search, and added single-setting search with direct links.
+- **Turntable cover colours and Downloads jump bar:** The Listening Room deck's record tints from the album cover, and the Downloads queue summary counts act as jump links straight to their matching sections (expanding History when jumping to the crate count).
+
+###### Services, acquisition, and apps
+- **Custom ListenBrainz-compatible scrobble servers:** Admins can configure up to 10 named ListenBrainz-compatible servers (such as Koito or Maloja) under Settings > Services, and listeners can link a token and toggle scrobbling and Now Playing under Profile > Scrobbling, isolated from official ListenBrainz, MetaBrainz, and Discover.
+- **Self-hosted LRCLIB server address:** Configure an optional custom LRCLIB base URL under Settings > Metadata with a built-in Test button, direct local/LAN routing, isolated cache keys, and no 60/hr lookup cap.
+- **JamBase live events source:** Added JamBase as a live events source with per-source sweeps, quota protection, and reorderable source priority (@lalpou).
+
+… [read the rest](https://github.com/DroppedNeedle/DroppedNeedle/releases/tag/v3.5.0)
+
 ## 3.4.0
 
 ### Upstream [3.4.0](https://github.com/DroppedNeedle/DroppedNeedle/releases/tag/v3.4.0)
