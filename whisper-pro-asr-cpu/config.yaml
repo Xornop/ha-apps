@@ -1,6 +1,6 @@
 name: "Whisper Pro ASR (CPU)"
 description: "Whisper Pro ASR on the CPU only: the much smaller cpu edition of ventura8/whisper-pro-asr (about 5 GB instead of 30 GB). Bazarr-compatible ASR webservice with chunked processing for long files."
-version: "1.6.2"
+version: "1.6.4"
 slug: "whisper-pro-asr-cpu"
 init: false
 arch:

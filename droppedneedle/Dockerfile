@@ -14,6 +14,6 @@ ENTRYPOINT [ "tini", "--", "/entrypoint.sh" ]
 CMD [ "python", "-m", "maintenance.automatic_upgrade", "--start-target" ]
 
 LABEL \
-    io.hass.version="3.4.0" \
+    io.hass.version="3.5.0" \
     io.hass.type="app" \
     io.hass.arch="amd64|aarch64"
