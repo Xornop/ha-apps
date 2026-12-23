@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.9.167
+
+### Upstream [1.9.167](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
+
+#### Changed
+- The tour, What's new, Settings → Advanced and the docs say **Simposter v2** instead of "Simposter 2" ("Welcome to Simposter v2").
+
+### Upstream [1.9.166](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
+
+#### Fixed
+- **Setup backup cut off by a restart**: its copy stayed "Being made…" forever with Delete greyed out, and the existing-titles run was dropped without a word. `full_copy.mark_interrupted()` marks such a copy (wizard or manual) as stopped early at startup, so it can be deleted and the libraries it finished restored. `first_run` keeps the groups still to do in the database (`first_run_pending`); `first_run.recover()` turns them into a `notice` on `/api/first-run/status`, which the app shows once (`POST /api/first-run/notice-seen`). The run isn't picked up again by itself.
+- **Removing an older webhook first**: Settings → Media Servers copied its preset only to libraries that already had their own webhook. It now goes to every library of that Radarr/Sonarr without a design preset, unless another older webhook with a preset still draws them. A library's own webhook with a preset in its address does the same for that library. The message says which libraries got it.
+
+#### Added
+- Tests: `tests/test_restart_during_setup.py`, more in `tests/test_hook_presets.py`.
+
+### Upstream [1.9.165](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
+
+#### Fixed
+- **Setup backup**: a poster that couldn't be downloaded counted as "no poster" and the library as backed up, so the existing-titles run replaced posters it had no copy of. Media server clients have `read_image()` (None only when there's no such image, raises otherwise); `full_copy` records the titles it couldn't save in each library's `manifest.json` (`failed`, with `hold` for posters, season posters and logos). The wizard passes the copy's id to `/api/first-run/start` (`backup_required`, `backup_copy_id`), and `first_run` leaves those titles alone, skips a library the copy didn't finish, and skips everything when the backup never started. The app says which libraries or titles were left alone.
+- **Per-library webhooks after webui-overhaul-dev**: the preset in an older webhook's address was lost when it was replaced, so a library with no design preset got no posters. New `hook_presets.copy_to()` copies it to those libraries when their webhook is added, moved, or the older webhook is removed, without turning on posters for scanned titles. The tour, the wizard and Settings → Libraries warn about a library with no design preset, and the webhook's log line is a warning.
+- Wizard: a change made after going Back past Performance is saved (`saveSettings` ran once per wizard).
+- A new title whose poster a followed boxset sends still gets its library's backdrop and thumb art, unless the boxset has that piece (`auto_extras.send_for_boxset_title`).
+- Settings → Libraries: Discard with an empty saved **Labels to remove** list no longer leaves the page unsaved; the same for ticking and unticking a label.
+- Restoring title cards in parallel no longer logs "duplicate column name" (`title_cards._ensure_sent_table`).
+- v2 tour: the last page's webhook result ends with a full stop before the next sentence.
+
+#### Added
+- Wizard, Radarr & Sonarr step, and the docs: a download that lands before Finish may already get a poster.
+- Tests: `tests/test_setup_backup_guard.py`, `tests/test_hook_presets.py`, `tests/test_boxset_library_backdrop.py`, `tests/test_v19165_fixes.py`.
+
 ## 1.9.164
 
 ### Upstream [1.9.164](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)

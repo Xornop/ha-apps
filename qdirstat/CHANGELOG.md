@@ -1,5 +1,13 @@
 # Changelog
 
+## 26.12.2
+
+### Upstream [26.12.2](https://github.com/jlesage/docker-qdirstat/releases/tag/v26.12.2)
+
+Changes in this release:
+  - Updated baseimage to version 4.15.4, which brings the following changes:
+    - The underlying distro packages have been updated to get all security updates.
+
 ## 26.12.1
 
 ### Upstream [26.12.1](https://github.com/jlesage/docker-qdirstat/releases/tag/v26.12.1)
