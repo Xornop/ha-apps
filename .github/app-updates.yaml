@@ -48,7 +48,7 @@ apps:
   simposter:
     source: github-file
     repo: PJGitHub9/Simposter
-    branch: simposter-v2
+    branch: main
     path: frontend/src/version.ts
     regex: "APP_VERSION = 'v?([^']+)'"
     changelog: CHANGELOG.md

@@ -1,5 +1,77 @@
 # Changelog
 
+## 2.0.1
+
+### Upstream [2.0.1](https://github.com/PJGitHub9/Simposter/blob/main/CHANGELOG.md)
+
+Docs and maintenance only. No changes in the app itself.
+
+#### Added
+- **Docs version picker.** The docs site gets Material's version selector next to the site name, with two versions built by [mike](https://github.com/jimporter/mike) on the `gh-pages` branch: **stable** (from `main`, also called `latest`, and the one the site opens on) and **dev** (from `webui-overhaul-dev`). The dev docs show a banner saying they can describe features that aren't in the latest image yet, with a link to the stable docs (`docs/overrides/main.html`). `mike==2.2.0` is in `docs/requirements.txt`; `mkdocs.yml` has `extra.version` and `theme.custom_dir`.
+- `.github/workflows/docs.yml` has a new `versions` job: pushes to `main` publish `stable` (alias `latest`, set as default), pushes to `webui-overhaul-dev` publish `dev`, one at a time. It also puts `.github/docs-404.html` at the root of `gh-pages` as `404.html`, so old links without a version (such as `/Simposter/getting-started/install.html` in the README) open the same page in the stable docs.
+- The old GitHub Actions Pages deploy from `webui-overhaul-dev` stays until the repository's Pages source is switched to **Deploy from a branch**, `gh-pages`, `/ (root)`; the versioned site goes live then, and the old deploy job will be removed.
+
+#### Notes
+- **Dependabot alert (Pillow, GHSA-rr9w-vmjp-9cg9, moderate)**: ImageMath integer divide or modulo can crash on a crafted 32-bit TIFF. It covers every Pillow release up to 13.0.0, and there is no fixed release yet, so nothing to update to. Simposter never uses ImageMath, so it isn't affected. Dependabot's weekly pip check will open an update once Pillow publishes a fix.
+
+### Upstream [2.0.0](https://github.com/PJGitHub9/Simposter/blob/main/CHANGELOG.md)
+
+Simposter v2 is now the stable release: `main` and the `latest` image move from v1.8.107 to v2.0.0. Same code as v1.9.180 on `webui-overhaul-dev`, plus the docs changes below.
+
+#### Changed
+- **Version 2.0.0.** `webui-overhaul-dev` (with the merged `simposter-v2` work) is merged into `main`, tagged `v2.0.0` and published as `latest`. Installs on `latest` get the curated "Simposter v2" highlights (majorReleases v1.9.0) and the **Welcome to Simposter v2** tour once; the setup wizard doesn't run on an existing install.
+- **`v1.8-stable` branch and image** (`ghcr.io/pjgithub9/simposter:v1.8-stable`, v1.8.107) kept for going back. `branches.json` lists it as retired with a pointer to `main`.
+- **Docs, Upgrading to v2**: `latest` is v2 from v2.0.0 (it said `latest` was v1.8 and to switch to `webui-overhaul-dev`); new **Before you upgrade** (make a Full backup: upgrades don't get the wizard's Before Simposter backup), first-start notes (nothing is redrawn on its own, the old webhook keeps working, the image's new memory settings), and **Going back to v1.8** (restore the `.db.bak` copy, `v1.8-stable` image). The upgrade's database copy is `simposter_<old version>.db.bak`, or `simposter_pre-upgrade.db.bak` when v1.8 hadn't stored its version since the last settings save (v1.8's settings save cleared it).
+- **README**: the quick start's `webui-overhaul-dev` comment now says development builds, not v2.
+- Docs: removed two empty links (Poster API, Overlays).
+
+#### Notes
+- `main` and `webui-overhaul-dev` both used v1.8.104 to v1.8.106 for different releases in December. Both sets are kept below: the ones marked `main` branch are main's, the others are webui-overhaul-dev's. Main's dependency updates were already in v1.9.164.
+
+### Upstream [1.9.180](https://github.com/PJGitHub9/Simposter/blob/main/CHANGELOG.md)
+
+#### Added
+- Docs site: a **How it works** tab, drawn from the code as flowcharts and tables. Seven pages: an overview; **Triggers** (Radarr/Sonarr webhooks: events, ids, dry run, the 5-minute duplicate check, the wait-and-look-up, the group's other servers; library scans: setup not finished, first scan, recent webhook; Batch Edit; the editor); **The poster plan gate** (hand, rules, library default; what MediUX, a followed set or a boxset turn the plan into; other pieces); **Making a Simposter design** (which preset, Resend or render fresh, picking art and the poster/logo fallbacks, sending and afterwards); **MediUX paths** (auto pick, followed sets, boxsets); **Retries, upgrades and changes** (the retry queue job, upgraded files, posters changed on the server, Overlay Refresh); **What's never touched**. The home page lists it.
+
+### Upstream [1.9.179](https://github.com/PJGitHub9/Simposter/blob/main/CHANGELOG.md)
+
+#### Added
+- **Simposter defaults** (simposter-assets `presets/defaults.json`, no app code change): a fourth starter title card preset, **simposter-titlecardcoded**. It's simposter-titlecard with the episode code (`{episode_code}`, 48 px, box 1500×100 at y 88%) in the second text box, and the main text box 152 px high instead of 302 so the episode name sits above it. It has no overlays. `min_version` v1.9.169, so older installs skip it. Imported with Presets → Import → **Import Simposter defaults**.
+- Docs, Presets: the starter presets box says they include thumb art and title card presets.
+
+### Upstream [1.9.178](https://github.com/PJGitHub9/Simposter/blob/main/CHANGELOG.md)
+
+#### Fixed
+- Docs site: three bullet lists that followed a numbered list (MediUX → Applying a boxset, Overlays on other artwork → Rules, Title cards → Edit one title card by hand) were drawn as extra numbered steps. They now have a lead-in line and show as bullets.
+
+### Upstream [1.9.177](https://github.com/PJGitHub9/Simposter/blob/main/CHANGELOG.md)
+
+#### Changed
+- Docs site, "How it compares" (Why Simposter?): now a table, and the Posterizarr row is corrected. It said Posterizarr was automation-only with no manual per-item customization; it now describes Posterizarr's web UI for single titles (Manual mode with search, upload or URL and a logo browser, the Asset Replacer, Dynamic Overlays with Kometa-style YAML and a live preview studio) and its servers and triggers, from Posterizarr's own docs and release notes.
+- Docs site made easier to scan: long paragraphs turned into tables, step lists, short bullet lists, "at a glance" boxes and Mermaid diagrams, with no facts dropped. Reshaped most: MediUX, the title window, poster plans, Settings, the setup wizard (a 14-step summary; the duplicate picture at the top is gone), webhooks, Batch Edit, presets, overlays on other artwork, Kometa overlays, ratings and lists, collections, History, library tools, environment variables, Silo, backups and the interface page (a List view table). Old link labels such as "OVERLAYS.md" now name their pages.
+
+### Upstream [1.9.176](https://github.com/PJGitHub9/Simposter/blob/main/CHANGELOG.md)
+
+#### Changed
+- Docs site: the last five pages without a screenshot have one, taken on v1.9.175 with no keys, tokens, usernames or server addresses showing: the v2 tour (Upgrading to v2), Silo in Settings → Media Servers (Silo), the Retry Queue tab (History), the Collection type chooser and the Kometa collection editor (Collections).
+
+### Upstream [1.9.175](https://github.com/PJGitHub9/Simposter/blob/main/CHANGELOG.md)
+
+#### Changed
+- Docs site screenshots retaken on v1.9.174 at 1920x1080 (Batch Edit at 2560x1440), from a real Plex + Jellyfin install with no keys, tokens, usernames or server addresses showing. The 30 old v1.8.85 screenshots are replaced or deleted (`history-retry.png`, `settings-group-card.png`, `kometa-creator.png`, `collection-chooser.png`; `settings-ratings.png` is now `settings-sources.png`, matching the tab). New shots on pages that had none: title window, title cards, backups, poster plans (a library's Edit window), MediUX boxsets, Radarr and Sonarr, overlays on title cards and thumb art, plus TV Shows grid, Help page, Poster Import, square art and the Settings General, Sources, Performance and Advanced tabs. The README screenshot is the new Movies grid.
+
+### Upstream [1.9.174](https://github.com/PJGitHub9/Simposter/blob/main/CHANGELOG.md)
+
+#### Added
+- `scripts/docs-screenshots/`: takes the docs site's screenshots from a demo install with no real data. `mock_servers.py` runs stand-in Plex (32400), Jellyfin (8096) and TMDb (8091) servers with 12 made-up movies, 4 made-up shows and a made-up collection whose art is drawn by Pillow (`demo_data.py`). `run_demo.py` starts the app on 127.0.0.1:8003 from an empty config with placeholder tokens and points its TMDb client at the stand-in (in that process only). `seed.py` finishes setup, scans, sends six posters, adds three starter overlays, makes title cards for one show and a full backup. `capture.py` takes 41 shots at 1440x900 with Playwright into `out/` (git-ignored). Not used by the app or its tests.
+
+### Upstream [1.9.173](https://github.com/PJGitHub9/Simposter/blob/main/CHANGELOG.md)
+
+#### Changed
+- README is short: what Simposter is, a screenshot, a feature summary, a Docker Compose quick start and links to the docs site (https://pjgithub9.github.io/Simposter/). The long feature list, screenshot table and docs table are gone; their content is on the site. The "Why Simposter?" comparison, credits and license note moved to a new docs page, `docs/getting-started/why-simposter.md` (first in Getting started).
+
+… and 5 older upstream releases. [View all on GitHub](https://github.com/PJGitHub9/Simposter/blob/main/CHANGELOG.md)
+
 ## 1.9.167
 
 ### Upstream [1.9.167](https://github.com/PJGitHub9/Simposter/blob/simposter-v2/CHANGELOG.md)
