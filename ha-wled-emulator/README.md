@@ -1,4 +1,4 @@
-# WLED Emulator
+# HA WLED Emulator
 
 A Home Assistant app that pretends to be one or more WLED controllers. Each Zigbee lamp gets its own IP address, so the Jellyfin Ambilight plugin can control them separately.
 
@@ -17,21 +17,19 @@ A Home Assistant app that pretends to be one or more WLED controllers. Each Zigb
 
 One lamp may leave `ip` empty. It then uses the normal IP of Home Assistant, so your existing Jellyfin mapping keeps working.
 
-## 2. Install or update
+## 2. Install
 
-Put these files in `/addons/wled_emulator/`: `main.py`, `config.json`, `Dockerfile`, `run.sh`.
-
-**Coming from an earlier version**
-
-1. Write down your settings. Lamp settings are now entered per lamp; `target_entity`, `wled_name`, `advertise_ip` and the general lamp settings no longer exist.
-2. Replace the files.
-3. Go to the app store and choose **Check for updates** in the top right menu.
-4. Uninstall the app and install it again, so the new permissions and options are picked up.
-5. Fill in the configuration and start the app.
-
-**When only `main.py` changed**, rebuilding the app is enough.
+1. Add this repository to Home Assistant (see the [repository README](../README.md#-installation)).
+2. Install **HA WLED Emulator** from the app store.
+3. Fill in the configuration (section 3) and start the app.
 
 The app asks for `NET_ADMIN` and `NET_RAW`. It needs them to add IP addresses and to check that they are free.
+
+**Coming from the `wled_emulator` app** (the local app, or the one in this repository before it was renamed): HA WLED Emulator is a new app to Home Assistant, so its settings don't carry over.
+
+1. Copy your settings from the old app (**Configuration**, ⋮ menu, **Edit in YAML**).
+2. Uninstall the old app. It removes the IP addresses it added when it stops; two apps on the same addresses and ports would get in each other's way.
+3. Install HA WLED Emulator, paste the settings and start it.
 
 ## 3. Configuration
 
@@ -152,15 +150,13 @@ The last command turns the lamp red.
 
 ## Troubleshooting
 
-The log messages are in Dutch.
-
 | Log message | Solution |
 |---|---|
-| `IP ... is al in gebruik` | The address is taken, pick another |
-| `IP ... toevoegen mislukt` | Reinstall the app so the permissions are granted |
-| `Geen netwerkkaart gevonden` | Set `host_ip` to the IP of Home Assistant |
-| `UDP ... niet beschikbaar` | Another app uses that port on all addresses |
-| `HTTP ... niet beschikbaar` | Pick another `http_port` |
-| `is dubbel gebruikt` | Every lamp needs its own `ip` |
+| `IP ... is already in use on your network` | The address is taken, pick another |
+| `Adding IP ... failed` | Reinstall the app so the permissions are granted |
+| `No network interface found` | Set `host_ip` to the IP of Home Assistant |
+| `UDP ... not available` | Another app uses that port on all addresses |
+| `HTTP ... not available` | Pick another `http_port` |
+| `is used twice` | Every lamp needs its own `ip` |
 
 **Lamp shows as offline in the WLED app, but the web page works:** turn on **Websockets Support** in the Proxy Host, then close and reopen the WLED app.

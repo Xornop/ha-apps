@@ -1,0 +1,28 @@
+configuration:
+  lamps:
+    name: Lamps
+    description: >-
+      One entry per emulated WLED device. Required: name, entity (for example
+      light.lamp_left) and http_port (a different one per lamp). Optional: ip
+      (empty = the IP of Home Assistant, one lamp at most), max_fps (1-4),
+      led_count, brightness_from_color, turn_off_on_black, off_threshold,
+      min_change, min_brightness and max_brightness (percent) and color_mode
+      (average or dominant). The documentation explains each one.
+  max_total_fps:
+    name: Total updates per second
+    description: Most updates per second for all lamps together (1-20). They share one Zigbee network.
+  udp_port:
+    name: WLED UDP port
+    description: Port for WLED UDP realtime colour data.
+  ddp_port:
+    name: DDP port
+    description: Port for DDP colour data.
+  mdns:
+    name: Announce on the network
+    description: Announce the lamps over mDNS, so the WLED app and other clients can find them.
+  host_ip:
+    name: Home Assistant IP
+    description: Only needed if the IP of Home Assistant is detected wrongly.
+  log_level:
+    name: Log level
+    description: "error, warning, info, debug or trace (very verbose: every packet and HTTP request)."

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""WLED Emulator -> Home Assistant (meerdere Zigbee-lampen, elk een eigen IP)."""
+"""HA WLED Emulator: pretends to be WLED controllers and passes the colour on to
+Home Assistant lights, each lamp on its own IP address."""
 import asyncio
 import colorsys
 import hashlib
@@ -21,7 +22,7 @@ HA_API = "http://supervisor/core/api"
 TOKEN = os.environ.get("SUPERVISOR_TOKEN", "")
 
 IP_STATE_PATH = "/data/added_ips.json"
-RAW_PORT = 19446  # vaste poort die de Jellyfin Ambilight-plugin gebruikt
+RAW_PORT = 19446  # fixed port used by the Jellyfin Ambilight plugin
 
 DEFAULTS = {
     "lamps": [],
@@ -42,11 +43,11 @@ DEFAULTS = {
     "log_level": "info",
 }
 
-LIVE_TIMEOUT = 3.0  # seconden zonder pakketjes -> "live": false
+LIVE_TIMEOUT = 3.0  # seconds without packets -> "live": false
 
 log = logging.getLogger("wled_emulator")
 
-TRACE = 5  # nog gedetailleerder dan debug
+TRACE = 5  # even more detail than debug
 logging.addLevelName(TRACE, "TRACE")
 LOG_LEVELS = {"error": logging.ERROR, "warning": logging.WARNING,
               "info": logging.INFO, "debug": logging.DEBUG, "trace": TRACE}
@@ -56,10 +57,10 @@ def setup_logging(name):
     level = LOG_LEVELS.get(str(name).lower(), logging.INFO)
     logging.basicConfig(level=level,
                         format="%(asctime)s %(levelname)s %(message)s")
-    # HTTP-verzoeken (de webpagina pollt elke 3 s) alleen tonen bij trace
+    # HTTP requests (the web page polls every 3 s) only show at trace
     logging.getLogger("aiohttp.access").setLevel(
         logging.INFO if level <= TRACE else logging.WARNING)
-    # bibliotheken niet laten meepraten op debug/trace
+    # keep the libraries quiet at debug and trace
     for lib in ("zeroconf", "asyncio"):
         logging.getLogger(lib).setLevel(max(level, logging.WARNING))
 
@@ -146,12 +147,12 @@ def load_options():
         with open(OPTIONS_PATH) as f:
             opts.update(json.load(f))
     except Exception as err:  # noqa: BLE001
-        print(f"Kon opties niet laden, defaults gebruikt: {err}")
+        print(f"Could not load the options, using the defaults: {err}")
     return opts
 
 
 def lamp_options(opts, lamp):
-    """Algemene opties, overschreven door wat bij de lamp zelf is ingevuld."""
+    """General options, overridden by what is filled in for the lamp itself."""
     o = {k: v for k, v in opts.items() if k != "lamps"}
     o.update({k: v for k, v in lamp.items() if v not in (None, "")})
     o["max_fps"] = max(1, min(4, int(o["max_fps"])))
@@ -165,7 +166,7 @@ def detect_ip(override=""):
         return override
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
-        s.connect(("10.255.255.255", 1))  # UDP connect: verstuurt niets
+        s.connect(("10.255.255.255", 1))  # UDP connect: sends nothing
         return s.getsockname()[0]
     except Exception:  # noqa: BLE001
         return "127.0.0.1"
@@ -181,11 +182,11 @@ class UdpProtocol(asyncio.DatagramProtocol):
         try:
             self.handler(data)
         except Exception:  # noqa: BLE001
-            log.exception("Fout bij verwerken UDP-pakket")
+            log.exception("Error while handling a UDP packet")
 
 
 class IpManager:
-    """Voegt extra IP-adressen toe aan de netwerkkaart en ruimt ze weer op."""
+    """Adds extra IP addresses to the network interface and removes them again."""
 
     def __init__(self, host_ip):
         self.host_ip = host_ip
@@ -197,7 +198,7 @@ class IpManager:
         return subprocess.run(cmd, capture_output=True, text=True, check=False)
 
     def _addresses(self):
-        """Alle IPv4-adressen als (interface, ip, prefix)."""
+        """All IPv4 addresses as (interface, ip, prefix)."""
         out = self._run("ip", "-o", "-4", "addr", "show").stdout
         result = []
         for line in out.splitlines():
@@ -211,14 +212,14 @@ class IpManager:
         for iface, addr, prefix in self._addresses():
             if addr == ip:
                 return iface, prefix
-        raise RuntimeError(f"Geen netwerkkaart gevonden met IP {ip}; vul host_ip in")
+        raise RuntimeError(f"No network interface found with IP {ip}; set host_ip")
 
     def _save(self, ips):
         with open(IP_STATE_PATH, "w") as f:
             json.dump(ips, f)
 
     def cleanup(self):
-        """Verwijder alleen adressen die deze app zelf heeft toegevoegd."""
+        """Remove only the addresses this app added itself."""
         try:
             with open(IP_STATE_PATH) as f:
                 old = json.load(f)
@@ -227,14 +228,14 @@ class IpManager:
         for iface, ip, prefix in self._addresses():
             if ip in old and ip != self.host_ip:
                 self._run("ip", "addr", "del", f"{ip}/{prefix}", "dev", iface)
-                log.info("Extra IP %s verwijderd", ip)
+                log.info("Extra IP %s removed", ip)
         self._save([])
 
     def _in_use(self, ip):
         res = self._run("arping", "-D", "-q", "-c", "2", "-w", "3",
                         "-I", self.iface, ip)
         if res.returncode not in (0, 1):
-            log.warning("Kon niet controleren of %s vrij is: %s",
+            log.warning("Could not check whether %s is free: %s",
                         ip, res.stderr.strip())
         return res.returncode == 1
 
@@ -242,28 +243,28 @@ class IpManager:
         if ip == self.host_ip:
             return True
         if any(addr == ip for _, addr, _ in self._addresses()):
-            log.info("IP %s staat al op deze machine", ip)
+            log.info("IP %s is already on this machine", ip)
             return True
         if self._in_use(ip):
-            log.error("IP %s is al in gebruik op je netwerk, lamp overgeslagen", ip)
+            log.error("IP %s is already in use on your network, lamp skipped", ip)
             return False
         res = self._run("ip", "addr", "add", f"{ip}/{self.prefix}", "dev", self.iface)
         if res.returncode != 0:
-            log.error("IP %s toevoegen mislukt: %s", ip, res.stderr.strip())
+            log.error("Adding IP %s failed: %s", ip, res.stderr.strip())
             return False
         self.wanted.append(ip)
         self._save(self.wanted)
-        log.info("Extra IP %s/%s toegevoegd op %s", ip, self.prefix, self.iface)
+        log.info("Extra IP %s/%s added on %s", ip, self.prefix, self.iface)
         return True
 
     async def watch(self):
-        """Zet adressen terug als het systeem ze heeft weggehaald."""
+        """Put addresses back when the system has removed them."""
         while True:
             await asyncio.sleep(30)
             present = {addr for _, addr, _ in self._addresses()}
             for ip in self.wanted:
                 if ip not in present:
-                    log.warning("IP %s was verdwenen, opnieuw toevoegen", ip)
+                    log.warning("IP %s disappeared, adding it again", ip)
                     self._run("ip", "addr", "add", f"{ip}/{self.prefix}",
                               "dev", self.iface)
 
@@ -274,12 +275,12 @@ class Lamp:
         self.ip = ip
         self.name = opts["name"]
         digest = hashlib.sha1(f"{ip}-{self.name}".encode()).hexdigest()
-        self.mac = "02" + digest[:10]  # uniek, lokaal beheerd MAC
+        self.mac = "02" + digest[:10]  # unique, locally administered MAC
         self.start = time.monotonic()
         self.last_packet = 0.0
         self._last_rgb = None
 
-        # WLED-state
+        # WLED state
         self.on = True
         self.bri = 255
         self.bri_set = False
@@ -288,24 +289,24 @@ class Lamp:
         # Realtime frame (index -> rgb)
         self.frame = {}
 
-        # Rate limiter: alleen de nieuwste waarde telt
+        # Rate limiter: only the newest value counts
         self.pending = None  # (color, on)
-        self.last_sent = None  # ("on", data) of ("off",)
+        self.last_sent = None  # ("on", data) or ("off",)
         self.last_call = 0.0
         self.busy = False
 
         self.session = session
         self.runner = None
         self.transports = []
-        self.clients = set()  # open WebSocket-verbindingen
+        self.clients = set()  # open WebSocket connections
 
-    # ---------- Realtime protocollen ----------
+    # ---------- Realtime protocols ----------
     def _set_px(self, idx, r, g, b):
         if 0 <= idx < self.o["led_count"]:
             self.frame[idx] = (r, g, b)
 
     def _dominant(self, px):
-        """Dominante kleur: hue-emmers, zwaarder gewogen voor felle, verzadigde pixels."""
+        """Dominant colour: hue buckets, weighted towards bright, saturated pixels."""
         buckets = [[0.0, 0.0, 0.0, 0.0] for _ in range(12)]
         for r, g, b in px:
             h, sat, val = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
@@ -332,18 +333,18 @@ class Lamp:
             b = sum(c[2] for c in px) // n
         self.last_packet = time.monotonic()
         self.color = (r, g, b)
-        self.pending = ((r, g, b), True)  # overschrijft vorige, geen wachtrij
+        self.pending = ((r, g, b), True)  # replaces the previous one, no queue
 
     def handle_wled_udp(self, data):
         """WLED UDP realtime: 1 WARLS, 2 DRGB, 3 DRGBW, 4 DNRGB, 5 DNRGBW."""
-        log.log(TRACE, "%s: UDP-pakket, %d bytes, begin: %s",
+        log.log(TRACE, "%s: UDP packet, %d bytes, start: %s",
                 self.name, len(data), data[:8].hex())
         if len(data) < 2:
             return
         if not self.live:
-            log.info("%s: UDP-stream gestart: %d bytes, begin: %s",
+            log.info("%s: UDP stream started: %d bytes, start: %s",
                      self.name, len(data), data[:8].hex())
-        if len(data) % 3 == 0:  # ruwe RGB-stream zonder header
+        if len(data) % 3 == 0:  # raw RGB stream without a header
             for i in range(0, len(data), 3):
                 self._set_px(i // 3, data[i], data[i + 1], data[i + 2])
             self._frame_done()
@@ -371,18 +372,18 @@ class Lamp:
         self._frame_done()
 
     def handle_raw(self, data):
-        """Ruwe RGB zonder header (poort 19446)."""
-        log.log(TRACE, "%s: raw-pakket, %d bytes, begin: %s",
+        """Raw RGB without a header (port 19446)."""
+        log.log(TRACE, "%s: raw packet, %d bytes, start: %s",
                 self.name, len(data), data[:8].hex())
         if not self.live:
-            log.info("%s: stream gestart op poort %s: %d bytes",
+            log.info("%s: stream started on port %s: %d bytes",
                      self.name, RAW_PORT, len(data))
         for i in range(0, len(data) - 2, 3):
             self._set_px(i // 3, data[i], data[i + 1], data[i + 2])
         self._frame_done()
 
     def handle_ddp(self, data):
-        log.log(TRACE, "%s: DDP-pakket, %d bytes, begin: %s",
+        log.log(TRACE, "%s: DDP packet, %d bytes, start: %s",
                 self.name, len(data), data[:8].hex())
         if len(data) < 10:
             return
@@ -398,7 +399,7 @@ class Lamp:
 
     # ---------- Rate limiter + HA ----------
     def _scale(self, x):
-        """Schaal 0-255 relatief naar het bereik min..max brightness."""
+        """Scale 0-255 to the min..max brightness range."""
         lo = self.o["min_brightness"] * 255 / 100
         hi = self.o["max_brightness"] * 255 / 100
         return max(1, min(255, round(lo + (hi - lo) * x / 255)))
@@ -411,7 +412,7 @@ class Lamp:
         data = {"entity_id": self.o["entity"], "transition": 0}
         limit = self.o["off_threshold"]
         if self.last_sent and self.last_sent[0] == "off":
-            limit += 8  # hysterese: voorkomt aan/uit-geflikker rond de drempel
+            limit += 8  # hysteresis: stops on/off flicker around the threshold
         if self.o["turn_off_on_black"] and mx <= limit:
             return ("off",)
         if mx == 0:
@@ -422,7 +423,7 @@ class Lamp:
                 rgb = [round(c * 255 / mx) for c in color]
                 if mx >= 20:
                     self._last_rgb = rgb
-            else:  # te donker: tint vasthouden, alleen helderheid laten zakken
+            else:  # too dark: keep the hue, only lower the brightness
                 rgb = self._last_rgb
             data["rgb_color"] = rgb
             data["brightness"] = self._scale(mx * self.bri / 255)
@@ -456,7 +457,7 @@ class Lamp:
                 if resp.status >= 300:
                     log.warning("HA %s -> HTTP %s", service, resp.status)
         except Exception as err:  # noqa: BLE001
-            log.warning("HA-aanroep mislukt: %s", err)
+            log.warning("HA call failed: %s", err)
 
     async def send(self, payload):
         try:
@@ -537,7 +538,7 @@ class Lamp:
     def apply_state(self, body):
         if not isinstance(body, dict):
             return
-        log.debug("%s: opdracht ontvangen: %s", self.name, body)
+        log.debug("%s: command received: %s", self.name, body)
         changed = False
         if body.get("on") is not None:
             v = body["on"]
@@ -590,12 +591,12 @@ class Lamp:
             "palettes": ["Default"],
         })
 
-    # ---------- WebSocket (gebruikt door de WLED-app voor online/offline) ----------
+    # ---------- WebSocket (the WLED app uses it to show online/offline) ----------
     def state_info(self):
         return {"state": self.state_json(), "info": self.info_json()}
 
     async def _push(self, ws):
-        """Stuur de status zodra die verandert."""
+        """Send the state whenever it changes."""
         last = None
         while not ws.closed:
             current = (self.state_json(), self.live)
@@ -611,7 +612,7 @@ class Lamp:
         ws = web.WebSocketResponse(heartbeat=30)
         await ws.prepare(request)
         self.clients.add(ws)
-        log.debug("%s: WebSocket verbonden met %s", self.name, request.remote)
+        log.debug("%s: WebSocket connected from %s", self.name, request.remote)
         push = asyncio.create_task(self._push(ws))
         try:
             async for msg in ws:
@@ -629,7 +630,7 @@ class Lamp:
         finally:
             push.cancel()
             self.clients.discard(ws)
-            log.debug("%s: WebSocket verbroken met %s", self.name, request.remote)
+            log.debug("%s: WebSocket from %s closed", self.name, request.remote)
         return ws
 
     async def h_page(self, request):
@@ -649,7 +650,7 @@ class Lamp:
         app.router.add_get("/ws", self.h_ws)
         return app
 
-    # ---------- Luisteren op het eigen IP ----------
+    # ---------- Listening on the lamp's own IP ----------
     async def listen(self):
         loop = asyncio.get_running_loop()
         ports = {RAW_PORT: self.handle_raw, self.o["ddp_port"]: self.handle_ddp}
@@ -660,16 +661,16 @@ class Lamp:
                     lambda h=handler: UdpProtocol(h), local_addr=(self.ip, port))
                 self.transports.append(transport)
             except OSError as err:
-                log.error("%s: UDP %s:%s niet beschikbaar (%s)",
+                log.error("%s: UDP %s:%s not available (%s)",
                           self.name, self.ip, port, err)
         self.runner = web.AppRunner(self.make_app())
         await self.runner.setup()
         try:
             await web.TCPSite(self.runner, self.ip, self.o["http_port"]).start()
         except OSError as err:
-            log.error("%s: HTTP %s:%s niet beschikbaar (%s); UDP blijft werken",
+            log.error("%s: HTTP %s:%s not available (%s); UDP keeps working",
                       self.name, self.ip, self.o["http_port"], err)
-        log.info("%s gereed: %s (HTTP %s) -> %s",
+        log.info("%s ready: %s (HTTP %s) -> %s",
                  self.name, self.ip, self.o["http_port"], self.o["entity"])
 
     async def close(self):
@@ -696,7 +697,7 @@ async def register_mdns(azc, lamp):
 
 
 async def scheduler(lamps, total_fps):
-    """Verdeelt de updates eerlijk over de lampen, met een gezamenlijke limiet."""
+    """Shares the updates fairly between the lamps, with one limit for all of them."""
     loop = asyncio.get_running_loop()
     interval = 1.0 / total_fps
     queue = list(lamps)
@@ -709,7 +710,7 @@ async def scheduler(lamps, total_fps):
                 streaming.add(lamp)
             elif lamp in streaming:
                 streaming.discard(lamp)
-                log.info("%s: stream gestopt", lamp.name)
+                log.info("%s: stream stopped", lamp.name)
         for lamp in list(queue):
             if (lamp.pending is None or lamp.busy
                     or t0 - lamp.last_call < 1.0 / lamp.o["max_fps"] - 0.01):
@@ -724,16 +725,16 @@ async def scheduler(lamps, total_fps):
             tasks.add(task)
             task.add_done_callback(tasks.discard)
             queue.remove(lamp)
-            queue.append(lamp)  # achteraan aansluiten
+            queue.append(lamp)  # to the back of the queue
             break
         await asyncio.sleep(max(0.0, interval - (loop.time() - t0)))
 
 
 async def run(opts):
     if not TOKEN:
-        log.error("SUPERVISOR_TOKEN ontbreekt")
+        log.error("SUPERVISOR_TOKEN is missing")
     if not opts["lamps"]:
-        log.error("Geen lampen ingesteld; voeg ze toe bij 'lamps' in de configuratie")
+        log.error("No lamps set up; add them under 'lamps' in the configuration")
 
     loop = asyncio.get_running_loop()
     stop = asyncio.Event()
@@ -755,10 +756,10 @@ async def run(opts):
             try:
                 socket.inet_aton(ip)
             except OSError:
-                log.error("%s: ongeldig IP %s", o["name"], ip)
+                log.error("%s: invalid IP %s", o["name"], ip)
                 continue
             if ip in used:
-                log.error("%s: IP %s is dubbel gebruikt, overgeslagen", o["name"], ip)
+                log.error("%s: IP %s is used twice, skipped", o["name"], ip)
                 continue
             if not ips.add(ip):
                 continue
@@ -772,7 +773,7 @@ async def run(opts):
         total = max(1, min(20, int(opts["max_total_fps"])))
         tasks = [asyncio.create_task(scheduler(lamps, total)),
                  asyncio.create_task(ips.watch())]
-        log.info("%d lamp(en) actief, samen max %d updates/s", len(lamps), total)
+        log.info("%d lamp(s) active, at most %d updates/s together", len(lamps), total)
         await stop.wait()
         for task in tasks:
             task.cancel()
