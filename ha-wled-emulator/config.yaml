@@ -1,5 +1,5 @@
 name: "HA WLED Emulator"
-version: "1.0.0"
+version: "1.0.1"
 slug: ha-wled-emulator
 description: >-
   Pretends to be one or more WLED controllers, each on its own IP address, and

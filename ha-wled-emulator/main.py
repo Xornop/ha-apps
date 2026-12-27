@@ -300,6 +300,10 @@ class Lamp:
         self.transports = []
         self.clients = set()  # open WebSocket connections
 
+        # What the WLED UDP port is receiving: raw RGB or a WLED format
+        self.udp_raw = False
+        self.udp_last = 0.0
+
     # ---------- Realtime protocols ----------
     def _set_px(self, idx, r, g, b):
         if 0 <= idx < self.o["led_count"]:
@@ -335,16 +339,55 @@ class Lamp:
         self.color = (r, g, b)
         self.pending = ((r, g, b), True)  # replaces the previous one, no queue
 
+    @staticmethod
+    def _wled_fits(data):
+        """True when the length matches the WLED realtime format in byte 0."""
+        proto, n = data[0], len(data)
+        if proto in (1, 3):  # WARLS, DRGBW: 2-byte header, 4 bytes per LED
+            return n > 2 and (n - 2) % 4 == 0
+        if proto == 2:  # DRGB: 2-byte header, 3 bytes per LED
+            return n > 2 and (n - 2) % 3 == 0
+        if proto == 4:  # DNRGB: 4-byte header, 3 bytes per LED
+            return n > 4 and (n - 4) % 3 == 0
+        if proto == 5:  # DNRGBW: 4-byte header, 4 bytes per LED
+            return n > 4 and (n - 4) % 4 == 0
+        return False
+
+    def _udp_is_raw(self, data):
+        """Raw RGB or a WLED format? None when it is neither.
+
+        A packet that fits only one of them is read that way. A packet that
+        fits both (raw RGB whose first red value is 1 or 3, for example) is read
+        like the packets before it while the stream lasts, and as WLED when it
+        starts a stream.
+        """
+        wled = self._wled_fits(data)
+        raw = len(data) % 3 == 0
+        now = time.monotonic()
+        if wled and raw:
+            is_raw = self.udp_raw and now - self.udp_last < LIVE_TIMEOUT
+        elif wled or raw:
+            is_raw = raw
+        else:
+            return None
+        self.udp_raw, self.udp_last = is_raw, now
+        return is_raw
+
     def handle_wled_udp(self, data):
         """WLED UDP realtime: 1 WARLS, 2 DRGB, 3 DRGBW, 4 DNRGB, 5 DNRGBW."""
         log.log(TRACE, "%s: UDP packet, %d bytes, start: %s",
                 self.name, len(data), data[:8].hex())
         if len(data) < 2:
             return
+        is_raw = self._udp_is_raw(data)
+        if is_raw is None:
+            log.log(TRACE, "%s: UDP packet in no known format, ignored", self.name)
+            return
         if not self.live:
-            log.info("%s: UDP stream started: %d bytes, start: %s",
-                     self.name, len(data), data[:8].hex())
-        if len(data) % 3 == 0:  # raw RGB stream without a header
+            log.info("%s: UDP stream started (%s): %d bytes, start: %s",
+                     self.name, "raw RGB" if is_raw else "WLED", len(data),
+                     data[:8].hex())
+        if is_raw:  # raw RGB stream without a header
             for i in range(0, len(data), 3):
                 self._set_px(i // 3, data[i], data[i + 1], data[i + 2])
             self._frame_done()

@@ -83,7 +83,9 @@ Settings you leave out get their default value.
 | `host_ip` | empty | Only needed if the IP of Home Assistant is detected wrongly |
 | `log_level` | info | See below |
 
-The app also always listens on UDP port 19446, which the Jellyfin plugin uses.
+The app also always listens on UDP port 19446, which the Jellyfin plugin uses. That port takes raw RGB: 3 bytes per LED, no header.
+
+The WLED UDP port (`udp_port`) takes the WLED realtime formats (WARLS, DRGB, DRGBW, DNRGB and DNRGBW) and raw RGB. A packet whose length fits a WLED format is read as that format; when it also fits raw RGB, it is read like the packets before it in the same stream. Other packets, such as the sync broadcasts of real WLED devices, are ignored.
 
 **Why a total limit?** All lamps share one Zigbee network. `max_fps` limits one lamp, but the number of lamps adds up. With `max_total_fps: 6` and two lamps, each gets at most 3 updates per second. Raise it carefully and lower it if you see delays or missed commands.
 
