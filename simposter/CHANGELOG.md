@@ -1,5 +1,107 @@
 # Changelog
 
+## 2.2.0-beta.18
+
+### Upstream [2.2.0-beta.18](https://github.com/PJGitHub9/Simposter/blob/v2.2-test/CHANGELOG.md)
+
+#### Added
+- **Title card uploads** in Settings > Output, next to **Poster uploads**: title cards now have their own upload format, **JPEG** (default) or **PNG**, with their own JPEG quality (**85** by default, 50 to 100). TitleCardMaker uses about 70. Posters keep "Send posters to media servers as JPEG" (PNG by default), unchanged.
+- A 1920x1080 card that went up as a PNG of about 2 MB now goes as a JPEG of about 350 KB at 85 (about 130 KB at 70), so each card uploads faster and takes less room on the media server.
+- Every title card send uses it: Batch Edit title cards, MediUX title cards, cards sent by hand, webhooks and automatic sends, Overlay Refresh on title cards, and Full Copy.
+- A card that's already a JPEG (a MediUX card, a card Simposter drew) goes as it is when that file is smaller than the re-encoded one, so it never grows. When overlays come off and the server's own card is put back, or a card is copied from another server, the JPEG goes as it is.
+- Over Plex's upload size limit, a JPEG card steps its quality down until it fits. A PNG card keeps its JPEG fallback, as before.
+
+#### Changed
+- Existing installs: title cards switch to JPEG at 85. Pick PNG under Title card uploads to keep them lossless. The poster setting no longer changes title cards.
+
+### Upstream [2.2.0-beta.17](https://github.com/PJGitHub9/Simposter/blob/v2.2-test/CHANGELOG.md)
+
+#### Added
+- **Download logs** on the Logs page (Activity > Logs): a **Download** button next to Refresh saves the day you're viewing as `simposter-YYYY-MM-DD.log`, or every kept day as one `simposter-logs-YYYY-MM-DD.zip`, so a log can be sent from a phone or any other device without going to the log folder. It's a plain file download, so it works in phone browsers.
+- API keys, tokens, passwords, webhook secrets and the login cookie are hidden in the downloaded copy. Besides the usual log redaction, the download also hides keys written as JSON or dict text (`"api_key": "..."`), header lines (`X-Plex-Token: ...`, `Authorization: Basic ...`), tokens inside encoded addresses (`X-Plex-Token%3D...`), and keys you saved after the line was written. A short note by the button says so.
+- `GET /api/logs/download` (`?date=YYYYMMDD` for one day, `?all=true` for the zip) is behind the login like the rest of the API, and only serves Simposter's own log files (`simposter.log` and `simposter-YYYYMMDD.log` in the log folder).
+
+### Upstream [2.2.0-beta.16](https://github.com/PJGitHub9/Simposter/blob/v2.2-test/CHANGELOG.md)
+
+#### Added
+- **Change the poster plan from the List view**: click a title's plan to pick another, or **Back to rules** to forget a plan set by hand. Tick titles (the heading's box ticks every title shown) and use **Set poster plan…** in the bar at the bottom to change many at once (2,000 per request, sent in parts beyond that). The page's Filter menu and the Posters view pick up the new plans.
+- **Will be replaced / Can be replaced badges** on posters sent by hand that the plan replaces. Will be replaced: the plan is MediUX and the poster isn't held back (a rule or a plan moved the title into MediUX after you sent it). Can be replaced: the plan is Simposter design, the library or the rule has a design preset, and you sent a different one, so the next automatic send puts the design back. **Keep mine** keeps your poster: on MediUX it marks the poster kept by hand (MediUX still does seasons and title cards; Resume plan undoes it), on Simposter design it sets the plan by hand to Keep server poster (Back to rules undoes it). POST `/api/library-list/keep-mine`.
+- **Overlays column**: one line per piece (Poster, and for TV Seasons and Title cards) with the overlay preset drawn on it and how many seasons or episodes, or "none". "none yet" marks a plan that adds overlays to the poster with none drawn yet.
+- **Overlays menu and Needs a look** above the list: filter by overlay preset, no overlays on any piece, or overlays not drawn yet; Needs a look (with a count) shows the badged and "none yet" titles.
+
+#### Changed
+- **Rules column shows the rule that decides**, such as "3 Plan: Aura-poster", instead of every matching rule. **+N** opens them all with what each decides for the title (Season posters, Title cards, Backdrop… or "nothing here (another rule wins)"), worked out the same way rule stacking picks.
+- The plan cell says "rule 3" instead of repeating the rule's label; the Overlays lines under the poster and title card chips moved to the Overlays column.
+- With no library picked (the TV page's default), the list uses the one library all the titles come from, so plans, rules and title cards show for a Jellyfin, Emby or Silo library too.
+
+### Upstream [2.2.0-beta.15](https://github.com/PJGitHub9/Simposter/blob/v2.2-test/CHANGELOG.md)
+
+#### Fixed
+- **MediUX imports with overlays skipped posters the preset draws nothing on**: when the overlay preset has show overlays but no season overlays (or none at all), those season posters weren't sent anywhere. Each one was logged as an error, "preset has no overlays", once per server, and the import counted it as an error. Those posters now go out as the set made them, and the import no longer counts them as errors.
+
+#### Changed
+- **Logs page: Problems starts closed**, since the log is right below it. Opening or closing it is remembered in this browser.
+- **Problems groups the same kind of line on different shows** into one row with a count: a MediUX import problem is logged with the reason first ("Import problem: season 2 on plex-1: timed out (for Bait)"), server ids like plex-1 or silo-… count as the same, older "preset has no overlays" lines are one row, and "No background URL available" for previews is one row.
+- **TMDb not having a season** (a 404 for a season or its episodes, common for new seasons and specials) is logged as a note instead of a warning, so it no longer fills Problems as "TMDb request failed". Other TMDb failures are still warnings.
+- "... and N more" after a MediUX import's problems is a note now, not a warning.
+
+### Upstream [2.2.0-beta.14](https://github.com/PJGitHub9/Simposter/blob/v2.2-test/CHANGELOG.md)
+
+#### Changed
+- **Title cards for a whole show are much faster** (Batch Edit's Title cards mode, a new show's cards, set fallbacks): cards were drawn and sent one at a time, to one server after another, about 2 seconds a card. Now up to 3 cards are in flight: the next ones are drawn while earlier ones upload, and each card goes to every server at the same time (at most 2 uploads per server at once). The upload file (PNG by default) is made once per card instead of once per server. TMDb season data, season names and the preset's overlay list are read once per show instead of once per card. Counts, errors, History and the notification picture come out in episode order, as before. A log line says how long the show took per card.
+- **MediUX title card imports and a card made by hand** also send to every server at the same time.
+- **Batch Edit's Title cards mode** shows the card it's on ("card 120 of 278") under the show's name, and the progress bar moves during a big show instead of only between shows.
+
+### Upstream [2.2.0-beta.13](https://github.com/PJGitHub9/Simposter/blob/v2.2-test/CHANGELOG.md)
+
+#### Added
+- **`{season name}` in custom text**: the season's own name, such as "Murder House", on season posters and title cards. It's the name your server has, or TMDb's when the server only says "Season 1", as Plex and Jellyfin often do. A season without one gets "Season 1". `{season_name}` works too. Listed under the Text field and in the poster editor docs.
+
+#### Changed
+- **`{season}` is always "Season 1" (or "Specials")**: Batch Edit, its preview, webhooks and new titles used the name the server has for the season, while the editor wrote "Season 1". To keep the name on your posters, put `{season name}` in the preset's text instead.
+
+#### Fixed
+- **A season with "Special" in its name was labelled "Specials"** in the editor's rendered posters, saves and sends. Only season 0 is now.
+
+### Upstream [2.2.0-beta.12](https://github.com/PJGitHub9/Simposter/blob/v2.2-test/CHANGELOG.md)
+
+#### Fixed
+- **Opening a show in the editor lost its TMDb id**: for a show Plex knows only by TVDB id, `GET /api/tv-show/{key}/tmdb` wrote Plex's missing TMDb id over the one a scan had stored, so the editor had no artwork and MediUX and title cards lost the show. It now keeps the stored id, or asks TMDb. If Plex can't be reached, the stored ids are used.
+- **Wrong TMDb id after the first scan**: when Plex lists two TMDb ids for a title, TMDb decides which is right. The wizard's first scan ran before the TMDb key was entered, so it guessed, and the guess was kept until a restart. The wizard now starts that scan after the API keys step, and a guess made without TMDb isn't remembered: the next scan checks again.
+- **A show whose posters all failed counted as done**: Batch Edit with season posters returned `ok` even when every poster failed. Such a show is now `error`; one with only some failures stays `ok` with `seasons_failed`. Both count as failed in the message and stay ticked. A run where everything failed shows a red message and a red activity pill, and one with some failures no longer shows a green one.
+- **Save to disk in the movie editor used the "default" folder**: `{library}` in the save path is now the title's library, also for API calls without a `library_id`. Editor saves are listed in History, and local saves and failures are listed under the title's own server instead of Plex.
+- **Saving square art or thumb art to disk replaced the saved poster**: with a save path that names the file (the default), all three got the same name. They are now saved next to it as `<name>-square-art` and `<name>-thumb`.
+- **Opening another show in the editor could first draw it with the last show's poster**, and leave that picture under Rendered Posters. The editor now starts clean and draws once the new show's artwork is in.
+- **Back from an editor opened through search shows the title's own library**, and reloading the page keeps the right copy when a title is in both a 4K and a regular library.
+- **Opening a season drew the same preview up to three times.** It's drawn once.
+- **Setup wizard: groups arranged by hand were lost** when going back to Select libraries and on again. They stay as long as the picked libraries are the same.
+- **Batch Edit changed a title's stored logo without sending one**: after saving to disk (or a poster-only send) Logos could list it under Missing logo, or show TMDb's logo as the current one. Only a logo that was sent changes it now.
+- **The white logo pick could change from one time to the next** when two logos scored the same.
+- **Save to disk with an image that no longer exists** failed with a server error; it now says to pick another image.
+- **Season thumbnails in the show editor** were broken for Jellyfin, Emby and Silo shows.
+- **Choices for servers you don't have** are gone: square art without Plex; thumb art without Jellyfin, Emby or a Silo that takes it (title window, Batch Edit, MediUX import, the artwork plan, its walkthrough and map); the Plex label setting, labels to remove and History's Plex filters. Search can open the thumb art editor. Backup / Restore, Logos and Backdrops no longer say Plex on other servers.
+- **The editor and Batch Edit picked different logos**: the editor went by file names to find white logos. It now asks for the pick Batch Edit and webhooks make (which never use MediUX logos). A logo you pick yourself stays.
+- **Logo and backdrop editors said nothing was cached** when opened from a title's window.
+- **Activity pill**: it moves up when a bar with buttons is at the bottom of the page, instead of covering them.
+- Smaller ones: disk-only runs say "saved" in Batch Results; the wizard's last page says when Auto-send is off; its "Walk me through it" and "Edit" buttons are styled; the library header counts all titles, not the page; the show page of Batch Edit follows Default Sort Order and says "shows"; the selected count uses all titles while filtering; "Import for 1 TV show"; no failed request for collections when no Plex library is picked; the thumb art designer fits a phone and its buttons are styled; opening another show in the editor no longer draws a first preview with the last show's artwork; rating sources list only the servers you have; the activity pill says how many failed after a mixed run; a missing Fanart.tv key is no longer logged as a warning for every title; an empty library page fills in while its first scan runs; show and season posters that fail in Batch Edit are listed in History.
+
+### Upstream [2.2.0-beta.11](https://github.com/PJGitHub9/Simposter/blob/v2.2-test/CHANGELOG.md)
+
+#### Changed
+- The test build includes dev's v2.1.11 to v2.1.13 (listed below): same size for every logo, channel logos, slimmer bundled starters, Batch Edit for TVDB-only shows, the Make posters button after a run, the Plex box, and TMDb ids for shows known only by TVDB id.
+
+### Upstream [2.2.0-beta.10](https://github.com/PJGitHub9/Simposter/blob/v2.2-test/CHANGELOG.md)
+
+#### Security
+- **While the login is on, the Poster API needs its key.** With no key set, every Poster API request (`/poster`, `/api/poster`, `/api/poster/movie/...`) is refused with a message saying so, whether the Poster API was already on when you turned the login on or you turn it on later. Before, a Poster API with no key stayed open to anyone who could reach Simposter. Settings → Security, Settings → General and the Poster API page warn when it's on without a key. With the login off nothing changes.
+
+### Upstream [2.2.0-beta.9](https://github.com/PJGitHub9/Simposter/blob/v2.2-test/CHANGELOG.md)
+
+#### Changed
+- **Settings → Security:** "Your reverse proxy's address" is now **Reverse proxy IP (NPM, Traefik…)**, with a note that it's the proxy's IP as Simposter sees it (usually its Docker network IP), not your domain. The domain goes in **Public address (your domain, if you use one)**. Nothing else changed; saved settings stay as they were.
+
+… and 23 older upstream releases. [View all on GitHub](https://github.com/PJGitHub9/Simposter/blob/v2.2-test/CHANGELOG.md)
+
 ## 2.0.1
 
 ### Upstream [2.0.1](https://github.com/PJGitHub9/Simposter/blob/main/CHANGELOG.md)

@@ -135,12 +135,12 @@ def setext_to_atx(lines: list) -> list:
     return out
 
 
-def file_sections(text: str) -> dict:
+def file_sections(text: str, prereleases: bool = False) -> dict:
     """The version sections of a changelog file: {Version: (label, body)}.
 
     A version heading is one that names a version number; all of them share
     the highest level any of them has. A section runs to the next heading of
-    that level or higher.
+    that level or higher. Pre-releases are only included with `prereleases`.
     """
     lines = setext_to_atx(text.replace("\r\n", "\n").split("\n"))
     heads, fenced = [], False
@@ -158,7 +158,7 @@ def file_sections(text: str) -> dict:
     top = min(levels)
     sections = {}
     for n, (i, lvl, v, label) in enumerate(heads):
-        if lvl != top or not stable(v):
+        if lvl != top or v is None or not (prereleases or stable(v)):
             continue
         end = next((j for j, l2, _, _ in heads[n + 1:] if l2 <= top), len(lines))
         sections.setdefault(v, (strip_v(label), "\n".join(lines[i + 1:end]).strip()))
@@ -221,7 +221,8 @@ def upstream_notes(cfg: dict, lo, hi: str) -> tuple:
         branch = cfg.get("changelog_branch") or cfg.get("branch", "main")
         url = f"https://github.com/{repo}/blob/{branch}/{cfg['changelog']}"
         more = url
-        for v, (label, body) in file_sections(raw_file(repo, branch, cfg["changelog"])).items():
+        for v, (label, body) in file_sections(raw_file(repo, branch, cfg["changelog"]),
+                                                hv.is_prerelease).items():
             if wanted(v):
                 found[v] = (label, url, body)
     elif src == "github-tag":

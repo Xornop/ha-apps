@@ -1,8 +1,8 @@
-# Wraps Simposter's own image instead of building it: the main branch
+# Wraps Simposter's own image instead of building it: the v2.2-test branch
 # is published to GHCR on every push, so installing or updating the app only
 # pulls that image and adds the launcher (no Node, npm, apt or pip here).
 # That image is amd64-only, hence arch: amd64 in config.yaml.
-ARG BUILD_FROM=ghcr.io/pjgithub9/simposter:main
+ARG BUILD_FROM=ghcr.io/pjgithub9/simposter:v2.2-test
 FROM ${BUILD_FROM}
 
 # Run as root inside the app container (/config is the app's own folder).
@@ -18,6 +18,6 @@ ENTRYPOINT []
 CMD ["python3", "/run.py"]
 
 LABEL \
-    io.hass.version="2.0.1" \
+    io.hass.version="2.2.0-beta.18" \
     io.hass.type="app" \
     io.hass.arch="amd64"
