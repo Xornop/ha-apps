@@ -13,8 +13,8 @@ or keep the posters your server already has and only add overlays.
 - **Automation**: batch editing, new titles on each library scan,
   Radarr/Sonarr webhooks and scheduled overlay refreshes.
 
-The app runs Simposter's own image from its `v2.2-test` (beta) branch
-([`ghcr.io/pjgithub9/simposter:v2.2-test`](https://github.com/PJGithub9/Simposter/pkgs/container/simposter)),
+The app runs Simposter's own image from its `webui-overhaul-dev` (development) branch
+([`ghcr.io/pjgithub9/simposter:webui-overhaul-dev`](https://github.com/PJGithub9/Simposter/pkgs/container/simposter)),
 with a small launcher on top. Nothing is built from source, so installing
 and updating only download that image.
 
@@ -77,12 +77,12 @@ the database on start-up.
 
 ## Updating
 
-The app follows Simposter's `v2.2-test` image, which is republished on
+The app follows Simposter's `webui-overhaul-dev` image, which is republished on
 every change. Home Assistant only downloads it again when the app itself is
 updated or rebuilt:
 
 - To get the newest Simposter straight away, open the app and click
-  **Rebuild** (⋮ menu). That pulls the current `v2.2-test` image; your
+  **Rebuild** (⋮ menu). That pulls the current `webui-overhaul-dev` image; your
   settings and posters are kept.
 - A new app `version` in `config.yaml` (and the `io.hass.version` label)
   makes Home Assistant offer it as an update, which does the same.

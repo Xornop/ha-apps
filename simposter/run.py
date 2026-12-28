@@ -30,8 +30,8 @@ for sub in ("output", "uploads", "assets", "settings", "logs"):
     os.makedirs(os.path.join("/config", sub), exist_ok=True)
 
 print("[simposter-app] starting Simposter on port 8003", flush=True)
-# Same command as the image's own CMD. --no-proxy-headers: Simposter (2.2.0 and
-# later) reads X-Forwarded-For itself, only from the proxies you list there.
+# The image's own CMD plus --no-proxy-headers, which that CMD has from 2.2.0:
+# Simposter then reads X-Forwarded-For itself, only from the proxies you list.
 cmd = ["/usr/local/bin/docker-entrypoint.sh",
        "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8003",
        "--no-proxy-headers"]

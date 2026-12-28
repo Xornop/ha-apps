@@ -1,5 +1,80 @@
 # Changelog
 
+## 2.1.16
+
+### Upstream [2.1.16](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Fixed
+- **Seerr requester on a title with no TMDb id**: a Jellyfin movie with only an IMDb id (no TMDb id, no TMDb key) got its poster and Maintainerr overlay, but no Seerr requester name or picture, because Seerr requests were matched by TMDb id only. Seerr keeps each title's item id on your media server (Jellyseerr's Jellyfin/Emby id, Overseerr's Plex rating key) and its IMDb id, so a title is now also matched by those. Plex keys and Jellyfin/Emby ids are kept apart, so a Plex key never matches an Emby item with the same number.
+- **TMDb id from Seerr**: since Seerr keys every request by TMDb id, a requested movie with no TMDb id in the library now gets Seerr's id, in a scan, Batch Edit or the preview, with no TMDb key. Rules and overlays that use the TMDb id then work for it too. The Seerr list picks up the new ids at its next update (hourly, or at the start of an Overlay Refresh run).
+
+### Upstream [2.1.15](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Fixed
+- **Movies with no TMDb id on Jellyfin/Emby get a poster**: a movie the media server knows only by IMDb id (no TMDb id), on a setup with no TMDb key, failed Batch Edit and webhooks with "No TMDb ID found.", while its preview worked from the server's poster. Batch now does what the preview does: with no TMDb id, or no TMDb key, it draws the preset on the media server's own poster. It never draws on a poster that already has Simposter's overlays (it uses the clean copy, or the art Simposter last drew on). No logo is added, since the server's poster already shows the title, and designs built from TMDb art (a textless poster with a logo, a backdrop, TMDb text) get the server's poster as it is, with the preset's overlays and effects.
+- **IMDb-only movies are matched on TMDb**: with a TMDb key set, a scan, Batch Edit and the preview look up the TMDb id for a movie the server knows only by IMDb id, and keep it in the library cache.
+- **A movie identified after the last scan**: when the library cache has no TMDb id for a Jellyfin or Emby movie, Batch Edit and the preview ask its server again, instead of waiting for the next scan.
+- **ProviderIds in any case**: Jellyfin/Emby ids written as "tmdb" or "TMDb" by other metadata plugins were missed; they're now read without regard to case.
+- **No TMDb key is no longer an error**: with no key set, each TMDb lookup logged an ERROR, which the Logs page listed as "TMDb request failed", and every preview warned "TMDB lookup failed". It's now said once at info level, and the preview and batch say plainly why they used the server's poster (e.g. "no TMDb id in Jellyfin, only IMDb id tt…, and no TMDb key is set to look it up").
+- **Overlay Refresh draws a changed Seerr requester picture**: the picture was kept for a week by its link, and Seerr gives a local or Jellyfin user's picture the same link after it changes, so a refresh drew the old one and saw no change. Each Overlay Refresh run now downloads the pictures again (once per run), and a new picture counts as a change ("new requester picture"). A second refresh of the same title no longer reuses the first refresh's render either. Posters with a requester picture are redrawn once on the first refresh after updating.
+
+### Upstream [2.1.14](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Fixed
+- **A batch no longer runs again when the browser sends it again**: a computer that went to sleep while a long Batch Edit ran never got the answer, and when it woke the browser sent the same request again on its own. Simposter only refused a second batch while one was still running, so each late resend started the whole run again (one 183-movie Make posters run ran four times in a user's log, each a few minutes after the last had ended, with a notification each time). Each Make posters (movies and TV), MediUX Import and Title cards press now sends a one-time id. A request with an id Simposter has already seen isn't run again: if the first run has finished it gets that run's result back, and if it is still running the page says so. The log says when a repeat was turned away. Ids are kept in memory for a day, so a restart forgets them; requests with no id (older pages, scripts) work as before.
+
+### Upstream [2.1.13](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Fixed
+- **Shows with only a TVDB id get their TMDb id**: when a library scan (Jellyfin, Emby or Plex), a media server webhook, Batch Edit, the preview or the poster picker meets a show its media server knows only by TVDB id, Simposter now asks TMDb which show that is and keeps the TMDb id in its library cache. Title cards, MediUX import, follow and MediUX first, and copying a sent poster to the same show on another server all look a show up by its TMDb id, so they skipped such shows before. A later scan that again reports no TMDb id keeps the stored one. Needs a TMDb API key; shows TMDb doesn't know stay as they were. Existing shows get the id on their next scan or the next time Batch Edit or the preview opens them.
+
+### Upstream [2.1.12](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Fixed
+- **Batch Edit for shows with only a TVDB id**: a show its media server knows only by TVDB id (common on Jellyfin for a new show) failed Batch Edit with "No TMDB ID found for TV show", though its preview worked. Batch Edit, the poster picker and the preview now ask TMDb which show matches the TVDB id. When TMDb has no match, the show poster, season posters and logo come from TVDB and Fanart, and the poster is still sent to linked servers (they match shows by TVDB id). The poster picker no longer answers 404 for such a show.
+- **Make posters stayed greyed out after a run**: every Batch Edit run (movies and TV) cleared the template, which only opening the page sets, so the button stayed off until you left the page and came back. The template now stays, and titles that failed stay ticked with their preset so you can run them again.
+- **Plex box on a server with no Plex**: Batch Edit's Send to showed a ticked Plex box on a Jellyfin or Emby library with no Plex server. It now shows only when the library's group has a Plex library.
+
+### Upstream [2.1.11](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Added
+- **Same size for every logo**: network and streaming logo layers have a new option, *Same size for every logo*. Each logo gets the same area inside the logo box, so a long wordmark like Netflix and a square or stacked logo look alike in size; the logo width and height are now the most a logo can take. Saved as `logo_fit: "even"`; layers without it are drawn as before. The Streaming & network logos and Backdrop logos starters in simposter-assets use it.
+
+#### Fixed
+- **Channel logos**: a streaming service TMDb lists as another service's channel ("HBO Max Amazon Channel", "AMC+ Roku Premium Channel", "... Apple TV Channel") now shows the service's own logo, not the channel's stacked logo.
+- **Bundled starters match simposter-assets**: the copies of the Ratings & info pills, Awards season and Spoiler blur starters that ship with Simposter (used when simposter-assets can't be reached) have the slimmer TV sizes: pills and flags about 54 px text in boxes about 1.4x the text, the award pill on its own along the bottom, and Awards season pills stacked up from the bottom left.
+
+### Upstream [2.1.10](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Fixed
+- **Tests no longer depend on simposter-assets**: the tests for the Ratings & info pills and Spoiler blur starters installed the live copies from simposter-assets, so the bigger pills pushed there on Dec 27 broke the pills' spacing test on dev. They now use the copies that ship with Simposter, with no network. Nothing in the app changed.
+
+### Upstream [2.1.9](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+Visual guides for the docs site. Nothing in the app changed.
+
+#### Docs
+- **The big picture** (Getting started): Simposter on one page, as diagrams where every box is a link: how servers, library groups, the artwork plan, rules, presets and overlays fit together, what starts a poster, and a new movie's trip from Radarr to your server, step by step.
+- **What should I use?** (Getting started): four question-by-question guides that end on the setting to use and where to read more: where posters come from, how titles get posters, which artwork is which, and where overlays go. Each one's answers are also listed in a table on the page.
+- **Poster doctor** at the top of Troubleshooting: the same kind of guide for "no poster arrived", fallback looks, double posters and more.
+- **Clickable screenshots**: numbered points on the main screen (The interface) and the poster editor explain each part, with links.
+- **Starter overlay gallery** (Overlays): every starter overlay with its picture, read live from simposter-assets, with the app's tabs and groups.
+- **Enlarge** under every diagram opens it full screen, with + and − to zoom. The How it works overview links each box to its page.
+- The docs build checks the links in the guides, in diagram boxes and in screenshot notes, so a broken one fails the build.
+
+### Upstream [2.1.8](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Changed
+- **Logos are back to simposter-assets' set**: network and streaming logo layers and studio, network and streaming badges use the transparent, poster-ready logos again, as in v2.1.5 and before. TMDb's logos (v2.1.6 and v2.1.7) often have a background and don't sit well on a poster. The badge mode is called **Simposter Asset** again.
+- The set is lynxstrike's "Studio Icons - Coloured - Modded" pack, based on Kodi's studio icons and licensed CC BY-SA 3.0 US. Help → Credits and the README now say so.
+
+### Upstream [2.1.7](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Changed
+- **Studio, network and streaming badges** set to the logo mode (renamed **TMDb logo**, was **Simposter Asset**) now use TMDb's logos: the title's own studio or streaming service logo as TMDb lists it, else the name looked up on TMDb (a streaming service in the layer's country, a TV network or a company). They used to come from the logo collection in simposter-assets, which has no license, and Simposter no longer downloads its list. A name TMDb has no logo for falls back to text, as before.
+
+… and 8 older upstream releases. [View all on GitHub](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
 ## 2.2.0-beta.18
 
 ### Upstream [2.2.0-beta.18](https://github.com/PJGitHub9/Simposter/blob/v2.2-test/CHANGELOG.md)
