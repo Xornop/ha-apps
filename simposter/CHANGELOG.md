@@ -1,19 +1,5 @@
 # Changelog
 
-## 2.1.23.2
-
-- **Title cards without a TMDb key** (Batch Edit and the title window) are drawn on each episode's own still instead of the show's backdrop: the image on the media server, or, when a card already replaced it, the still Jellyfin or Emby finds online.
-
-## 2.1.23.1
-
-Test version from [Xornop's fork](https://github.com/Xornop/Simposter/tree/ha-test): Simposter 2.1.23 plus these fixes.
-
-- **Overlay Refresh** draws on a title card's new image after the media server replaced it (a metadata refresh). "Re-send all" is unchanged: it sends Simposter's own card again.
-- **Maintainerr on title cards and season posters**: the show is also found by its own id on the media server, so the leaving date no longer goes missing when the TMDb/TVDB ids differ.
-- **Batch Edit without a TMDb key** works for shows: the show and its seasons use the media server's own posters instead of failing with "TMDB_API_KEY not set".
-- **Full backups**: the predicted size comes from the real file sizes in the last backup, per title, season and title card.
-- **Presets**: the Logo tag says "No logo" when the logo is off.
-
 ## 2.1.23
 
 ### Upstream [2.1.23](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
