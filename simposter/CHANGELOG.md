@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.23.2
+
+- **Title cards without a TMDb key** (Batch Edit and the title window) are drawn on each episode's own still instead of the show's backdrop: the image on the media server, or, when a card already replaced it, the still Jellyfin or Emby finds online.
+
 ## 2.1.23.1
 
 Test version from [Xornop's fork](https://github.com/Xornop/Simposter/tree/ha-test): Simposter 2.1.23 plus these fixes.
