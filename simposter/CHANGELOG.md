@@ -1,5 +1,58 @@
 # Changelog
 
+## 2.1.23
+
+### Upstream [2.1.23](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Fixed
+- **A new show on Jellyfin/Emby gets its poster from Sonarr's webhook**: a show Sonarr had just added (All the Love Our Hearts Carry, in a user's log) was looked for 5 times 15 seconds apart, by its TVDB id only, and then given up. Jellyfin 10.9 and later has no TheTVDB without its plugin, so a new show there often has only TMDb and IMDb ids, and Jellyfin may still be adding it. Now:
+  - The lookup also uses the TMDb and IMDb ids Sonarr sends (Radarr's IMDb id too), then the title's name and year. A name match is used only when exactly one show or movie in the library fits and the server has no other id for it that disagrees.
+  - It keeps looking for about 10 minutes, with growing waits (15 s up to 2.5 min), instead of 75 seconds.
+  - A lookup that gives up clears the webhook's 5-minute cooldown, so the show's next import event tries again. Before, every later episode event was skipped as a duplicate and the show never got a poster.
+  - The log says plainly what happened: "Gave up on tv … after about 10 minutes: no library has it by TVDB …, TMDb … or by its name and year", and a miss on one library while still waiting is info, not a warning.
+
+### Upstream [2.1.22](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Fixed
+- **Preset names fit in the plan box**: the Overlays (and Preset) box beside From in Settings → Libraries and in tag rules was squeezed to half the row and cut off preset names ("simposter-main" showed as "simposter-mair"). It now grows to fit the name and moves under From when the row is too narrow; on phones each box keeps its own line. Pointing at a box shows the full choice, here and in the editor's Poster plan card.
+
+### Upstream [2.1.21](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Changed
+- **One plan box for the poster**: Settings → Libraries (the library default), each tag rule and the editor's Poster plan card now use the same box. **From** picks MediUX, Simposter design, Server's poster or Don't touch; **Overlays** sits beside MediUX or the server's poster (None or a preset; a Simposter design shows its preset instead, since it brings its own overlays); **If missing** sits under MediUX: Simposter design with a preset, or keep the server's. It replaces the five plan names in these places and takes in "While MediUX has none" and, for MediUX libraries, "Fill gaps in followed MediUX sets". On phones, Overlays goes under From. Example: From MediUX, Overlays pj2; If missing Simposter design: pj.
+- **Tag rules for the server's poster pick their overlay preset**: a "Server's poster" rule can name the preset whose overlays are drawn, before the preset last sent and the library's. An overlay preset left on such a rule from an earlier MediUX choice (it did nothing then) is cleared once on update, so nothing draws differently.
+- **Which tag won**: when a title has two labels or tags whose rules want different poster plans, "Why this poster" in the editor names the other rule and says which won and why (the more hands-off plan, or the higher rule).
+- **Why this poster in the List view**: hover over a title's poster or plan to see where its plan comes from, what the poster is now and when Simposter last sent it.
+- **Batch Edit's Set poster plan...** says after a change that Make posters (or Process) sends the Simposter design posters and that the other plans start on their own, so nothing is sent twice.
+- "Until then" and "While MediUX has none" read **If missing** everywhere. The editor no longer says a MediUX plan waits for Apply (it hasn't since v2.1.19).
+
+Nothing you've set changes: every library default, rule and title keeps its plan, overlays and fallback, and nothing is sent again because of the update.
+
+### Upstream [2.1.20](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Fixed
+- **Docs and checks for v2.1.19**: the help page link to "How Keep the server's poster, add overlays works" works again after the plan names changed, and the overlay preset tooltip names "this library's MediUX overlay preset" as the rest of the app does. Nothing else changed.
+
+### Upstream [2.1.19](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Fixed
+- **Overlays with scans off**: a library with "Also check for new titles when a library scan runs" off ignored its design preset when looking for overlays. Titles set to "Keep the server's poster, add overlays" (for example shows tagged by Aura) got no overlays when another app changed the poster, and MediUX titles no ranked creator had drawn on before stopped with "no overlays to draw", while Settings still showed the preset. Overlays now fall back to the library's overlay preset, else its design preset, whether or not scans make posters.
+
+#### Changed
+- **Plans act as soon as they apply**: a title that becomes "Keep the server's poster, add overlays", by hand or through a tag rule, has the overlays drawn on its current poster about a minute later, instead of waiting for another app to change the poster. Once after updating, every such title with no overlays yet gets them (one log line, no notification per title). A poster Simposter sent itself never gets them drawn twice, and imports and Batch Edit still draw their own.
+- **No Apply step in the editor**: a plan changed in the editor's Poster plan card is sent right away. MediUX plans that were waiting for "Apply MediUX now" are sent once after updating.
+- **Why this poster**: the Poster plan card says in one line where the plan comes from (set by hand, a tag rule or the library default), what it does, and when Simposter last sent the poster or drew its overlays. **Back to rules** clears a plan set by hand.
+- **Set a plan from the List view**: tick titles in the library page's List view and pick a plan from **Set poster plan...**. After one question it's sent right away; **Back to rules** hands the titles back to the tag rules and the library default.
+- **Plainer plan names**: "MediUX, with overlays", "MediUX, no overlays", "Keep the server's poster, add overlays" and "Don't touch (keep the server's poster)". Tag rules read as a sentence ("When a title has the Plex label Aura-poster, keep its poster, add overlays") and name the preset their overlays come from.
+
+### Upstream [2.1.18](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Changed
+- **Library artwork plan is easier to read** (Settings → Libraries → a library → Artwork): rows that depend on a piece's From choice (Preset, Overlays, and what a title gets while MediUX has nothing) now sit indented under From with a guide line, in every box: Poster, Season posters, Backdrop, Thumb art and Title cards.
+- **"Until then" is now "While MediUX has none"**, in the artwork plan, the setup guide and the label/tag rules, so it says what it waits for.
+- **The design preset has its own part of the Poster box**: when posters come from MediUX or the server, Design preset sits under "Titles set to Simposter design", with a line saying it's for titles you switch to Simposter design by hand or that a rule sends there without its own preset, and for other choices that say "the design preset". It used to look like part of the MediUX rows above it. Nothing about what it does changed.
+- **Other settings that only apply when a box is ticked are indented under it**: the retry interval and attempts (Automation → Retry queue), Scheduled cleanup, Scheduled scans, the Discord and Apprise settings (Notifications, which now use the same guide line as the rest), and the Sync tags buttons on a Radarr/Sonarr card.
+
 ## 2.1.17
 
 ### Upstream [2.1.17](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
