@@ -47,8 +47,10 @@ apps:
     repo: ventura8/Whisper-Pro-ASR
   simposter:
     source: github-file
-    repo: PJGitHub9/Simposter
-    branch: webui-overhaul-dev
+    # The fork the Dockerfile uses while its fixes are tested; back to
+    # PJGitHub9/Simposter, webui-overhaul-dev, together with the Dockerfile.
+    repo: Xornop/Simposter
+    branch: ha-test
     path: frontend/src/version.ts
     regex: "APP_VERSION = 'v?([^']+)'"
     changelog: CHANGELOG.md

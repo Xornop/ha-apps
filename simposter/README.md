@@ -13,8 +13,10 @@ or keep the posters your server already has and only add overlays.
 - **Automation**: batch editing, new titles on each library scan,
   Radarr/Sonarr webhooks and scheduled overlay refreshes.
 
-The app runs Simposter's own image from its `webui-overhaul-dev` (development) branch
-([`ghcr.io/pjgithub9/simposter:webui-overhaul-dev`](https://github.com/PJGithub9/Simposter/pkgs/container/simposter)),
+The app currently runs a test image from the `ha-test` branch of
+[Xornop's fork](https://github.com/Xornop/Simposter/tree/ha-test)
+(`ghcr.io/xornop/simposter:ha-test`): Simposter's `webui-overhaul-dev`
+(development) branch plus fixes that are being tested,
 with a small launcher on top. Nothing is built from source, so installing
 and updating only download that image.
 
