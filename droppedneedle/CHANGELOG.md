@@ -1,5 +1,39 @@
 # Changelog
 
+## 3.6.0
+
+### Upstream [3.6.0](https://github.com/DroppedNeedle/DroppedNeedle/releases/tag/v3.6.0)
+
+#### v3.6.0 (2026-12-31)
+
+A major feature release (237 commits since `v3.5.0`). Play your library on Sonos rooms, manage individual tracks inside per-user libraries with optional auto-recycle for unheld songs, explore the rebuilt Sound Hub and Mastering Lab with audio forensics, receive outbound notifications over ntfy, Discord, or webhooks, schedule upcoming releases for release day, and work faster across genres, playlists, held imports, and a Cmd+K search slip.
+
+Available on Docker Hub and GHCR as `:latest`, `:beta`, and `:v3.6.0`, plus `.deb`, `.rpm`, Linux server tarballs, and the standalone web UI archive on this GitHub release.
+
+The database upgrades on first start after an automatic verified pre-upgrade backup (Settings > Backups). If you ever need to roll back to `v3.5.0`, restore that backup: this release includes 13 forward-only schema migrations (`0238` through `0250`).
+
+##### New
+
+###### Playback, Sonos, and lyrics
+- **Sonos speaker playback:** Play your library in local Sonos rooms over UPnP (Settings > Hardware) with S1 16-bit and S2 24-bit format capping, LAN-scoped guards, a disk-backed speaker audio cache, and Signal Path receipts, plus an optional Sonos Cloud Control driver with OAuth account linking under Profile (@ThomasSteinbach, #1234).
+- **Sound Hub, 2D Sound Map, and Queue DJs:** Added the `/sound` hub with an interactive deep-zoom 2D Sound Map (album sleeves, region labels, coordinates, artist evolution threads, and lenses), Sonic Journeys with suggested trips and acoustic-arc previews, a private 24-hour Listening Clock with Time-of-Day mixes and IANA timezone sync, a multi-tag Sound Tags explorer, skip learning across Radio and mixes, curated `sound_tag` smart playlist rules, Similar Albums by Ear, OpenSubsonic moods and Jellyfin tags, 30-second iTunes track previews, and five zero-outbound-HTTP Queue DJ personalities (`bridge`, `freeze`, `deep_cut`, `lineage`, `scout`) with Crate by-ear suggestions.
+- **Mastering Lab, Audio Forensics, and audiophile deck:** Added single-pass audio forensics (FLAC MD5 verification, effective bit depth and padded 24-bit detection, EBU R128 LRA, DR14, 4x True Peak, 80-bin waveform peaks, 68-band spectral profiles, on-demand spectrograms, and sparse spectral transcode checks), an Audio Health tab with library badges, loudness-matched A/B and blind ABX comparison, opt-in anti-fake-FLAC, corrupt MD5, and DR upgrade protection with held-file overrides, a Signal Path paper receipt, waveform seekbar, MIT AutoEq profiles, native IIR BS2B crossfeed, multi-rig DSP, and analog VU and phase scope meters.
+- **Word-synced sing-along lyrics:** Exposed optional word cues, duet singer alignment, background vocal rows, line end times, and translation/pronunciation layers in the local lyrics API (preserving LRCLIB word-synced end times), with live highlighting, layer toggles, and click/Enter line-to-seek in the desktop and mobile player.
+- **Mobile Now Playing sheet and Save Queue as Playlist:** Replaced the cramped phone bar below 768px with a calm 68px mini-bar and swipe-up full-screen Now Playing sheet (`Playing`, `Up Next`, `Lyrics`, `Sound`), and added Save Queue as Playlist from the queue toolbar with shuffle preservation, scope toggle, 200-track batching, and retry support.
+
+###### Libraries, genres, and organisation
+- **Per-track user libraries:** Users with their own library can now add, request, or remove individual songs on an album rather than only whole albums, enforced across catalog reads, Subsonic/Jellyfin apps, smart playlists, sound analysis, spectrograms, and single-track lookups (@ThomasSteinbach, #1183).
+- **Auto-recycle unheld songs:** Optional maintenance flow (Settings > Retention) that tracks songs explicitly removed by every holder and not kept by playlists, shares, live Jams, open waits, or wanted watches, then moves them to the recycle bin after a configurable grace period, with a live dry-run preview (@ThomasSteinbach, #1184).
+- **Genre workbench and assisted album genre editor:** Added a Genres tab in Library Management with distinct genre counts, multi-target collapsing rules, punctuation/spacing folding, opt-in MusicBrainz subgenre hierarchy rollup, casing modes, editable starter packs, JSON/YAML import and export, and an assisted per-album genre editor with cached MusicBrainz/ListenBrainz suggestions and per-album or artist-wide Undo.
+- **Mass select and bulk add for library views:** Added server-side bulk add-from-view across In nobody's library and On the server with Select all, Shift+click range selection across Grid and List views, Not in my library and Select mode toggles, and chunked approval writes for cards with over 100 waiting adds.
+- **Split preview workbench and curator cover picker:** Added a 1280px 60/40 split preview layout in Library Management with a sticky paper diff slip and `j`/`k`/`Space`/`Enter` keyboard triage (plus an inline diff strip in Tag Editor), and added a Curator Cover Picker that pins local or Cover Art Archive covers or uploaded images in a content-addressed sidecar surviving scans and backups.
+- **Genre display, admin paths, and edition undo:** Showed genre in the player, on album pages, and on shares (@m18Roboshi, #1212), added admin-only library-relative folder and file paths on album pages and expandable track details, and surfaced an automatic-edition Undo plate on album pages plus 1-click Undo slips when removing tracks from the queue.
+
+###### Acquisition, notifications, and imports
+- **Outbound ntfy, Discord, and webhook notifications:** Added per-user (ntfy, Discord) and admin (ntfy, Discord, signed HMAC-SHA256 webhook) notification targets with a transactional coalescing outbox, SSRF guards, and eight library and request event hooks (@m18Roboshi, #990, rebased as #1170).
+
+… [read the rest](https://github.com/DroppedNeedle/DroppedNeedle/releases/tag/v3.6.0)
+
 ## 3.5.0
 
 ### Upstream [3.5.0](https://github.com/DroppedNeedle/DroppedNeedle/releases/tag/v3.5.0)
