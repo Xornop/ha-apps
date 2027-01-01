@@ -1,5 +1,64 @@
 # Changelog
 
+## 2.2.2
+
+### Upstream [2.2.2](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Changed
+- **Documentation review**: the Architecture page still described v1.5 (Plex only, Pinia, tables that don't exist) with the v1.6 "How It Works" page below it, and is rewritten from the current code. Also fixed: the upgrade notes' old plan names, the MediUX "Apply MediUX now" step, the Tautulli webhook address (no preset needed), the longer Jellyfin/Emby/Silo webhook lookup, Boxsets and TV collections, the Security tab in the settings list, the files and environment variable references, and the contributing checks. No app behaviour changed.
+
+### Upstream [2.2.1](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+Dependency updates from Dependabot. Nothing changes in how Simposter works.
+
+#### Changed
+- Backend: FastAPI 0.168.4, python-multipart 0.0.37, APScheduler 3.11.4.
+- Frontend build tools: Tailwind CSS 4.3.5, PostCSS 8.5.35, Prettier 3.10.3, eslint-plugin-vue 10.14.0, @vue/tsconfig 0.9.1, minimatch 11.0.31.
+
+### Upstream [2.2.0](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+Everything from the v2.2.0 betas, on top of v2.1.24.
+
+#### Added
+- **Optional login** (Settings → Security): Simposter's own login page, or your reverse proxy's (Authelia, Authentik). With the login on, webhooks need a webhook secret and the Poster API needs its key. Public address and reverse proxy IP settings.
+- **"Should have overlays" flag** in the List view, with **Fix** and **This is fine**, and a **Needs a look** filter.
+- **Change poster plans from the List view**, an **Overlays** column, and badges on hand-sent posters a plan will replace.
+- **A title's own "If missing"** in the editor's plan card.
+- **Title card uploads as JPEG** (quality 85, default) and an opt-in JPEG option for posters (PNG stays the default).
+- **Download logs** and a **Debug package** button on the Logs page.
+- **`{season name}`** in custom text, for a season's own name.
+- Title cards in History show small pictures of the cards sent.
+
+#### Faster
+- Overlay Refresh reads settings and plans once per run, renders once for all servers, and only re-checks the title cards an edit can change.
+- Title cards for a whole show are sent to every server at the same time.
+- TMDb answers are cached, so missing seasons aren't asked for again all day.
+- The TV List view and the vignette effect are much quicker.
+
+#### Smaller
+- The database stores MediUX data compressed and tidies old History daily (one test database went from 201 MB to 112 MB).
+- Cache trims: title card clean copies kept once, smaller resend copies and History thumbnails, with a fallback for disks that can't make hard links.
+- Old logs are trimmed every day, and only the newest 5 upgrade backups are kept.
+
+#### Changed
+- One set of poster plan names everywhere, with older options under Advanced.
+- The first-run wizard is shorter.
+- Clearer logs: one category per line, one line per send, and Problems grouped by kind.
+- Docs folded from 63 pages into 30.
+- The unused scripts API key is gone.
+
+#### Fixed
+- The webhook send switch in Settings → Automation is now read.
+- MediUX + overlays never quietly sends nothing; "Keep the server's" with overlays draws them.
+- "Database is locked" errors at busy times.
+- Many editor fixes: lost TMDb ids, wrong logos, save-to-disk names, season thumbnails on Jellyfin, Emby and Silo.
+- Security: login bypasses, an open redirect after login, DNS rebinding, and scripts hidden in shared overlay files.
+
+#### Before you update
+- **You can't go back to v2.1.x with the upgraded database.** To go back, restore the upgrade backup Simposter makes (`settings/simposter_<old version>.db.bak`).
+
+The v2.1.15, v2.1.16, v2.1.22 and v2.1.23 notes below were missing from the v2.2-test changelog and are back in place; their fixes were already in the betas.
+
 ## 2.1.24
 
 ### Upstream [2.1.24](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
