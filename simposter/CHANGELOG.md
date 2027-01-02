@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.3
+
+### Upstream [2.2.3](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)
+
+#### Fixed
+- **New lines in custom text**: the Kometa collection creator and the editor's Custom Text Overlay panel used single-line inputs, so a name such as "Disney+ / TOP 10 / Movies" couldn't be split over three lines. Both are now multi-line boxes (press Enter). The renderer already drew new lines, so presets and posters made before look the same.
+
 ## 2.2.2
 
 ### Upstream [2.2.2](https://github.com/PJGitHub9/Simposter/blob/webui-overhaul-dev/CHANGELOG.md)

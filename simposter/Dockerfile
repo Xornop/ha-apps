@@ -18,6 +18,6 @@ ENTRYPOINT []
 CMD ["python3", "/run.py"]
 
 LABEL \
-    io.hass.version="2.2.2" \
+    io.hass.version="2.2.3" \
     io.hass.type="app" \
     io.hass.arch="amd64"
