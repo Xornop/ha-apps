@@ -1,5 +1,33 @@
 # Changelog
 
+## 3.6.1
+
+### Upstream [3.6.1](https://github.com/DroppedNeedle/DroppedNeedle/releases/tag/v3.6.1)
+
+#### v3.6.1 (2027-01-01)
+
+A follow-up release (12 commits since `v3.6.0`) adding 1-click and bulk replacement in Audio health, stronger Spotify album matching with manual album overrides, a calmer admin health indicator, and fixes across concerts, Wanted held-copy links, Spotify sync compilations, the player bar, and the edition sheet.
+
+Available on Docker Hub and GHCR as `:latest`, `:beta`, and `:v3.6.1`, plus `.deb`, `.rpm`, Linux server tarballs, and the standalone web UI archive on this GitHub release.
+
+The database upgrades on first start after an automatic verified pre-upgrade backup (Settings > Backups). If you ever need to roll back to `v3.6.0`, restore that backup: this release includes 1 forward-only schema migration (`0251`).
+
+##### New
+
+- **Audio health 1-click and bulk song replacement:** Replace damaged tracks directly from Library Management > **Audio health** (`?tab=audio-health`) with **Find replacement** on individual rows or multi-select bulk replacement (up to 100 tracks via **Select all replaceable**, **Replace N**, and **Group by album**, confirmed on paper). Selected tracks on the same matched album share one pinned album search, rows show live stages (**Queued**, **Searching**, **Needs review**, **Downloading**, **Importing**) with surgical per-track **Cancel**, and unmatched or editionless albums link to **Match album first** / **Choose edition first**. Incoming replacements always run FLAC MD5, fake-lossless transcode, and decode checks even when landing forensics are off, allow equal-tier replacements for targeted tracks without weakening normal quality upgrades, and move old files to the recycle bin while keeping plays, ratings, favourites, and playlists.
+- **Spotify manual album overrides and playlist album-match picker:** Playlist owners can match missing songs by hand from **Match album** beside "No album found yet" or **Match album...** / **Change matched album...** in the row menu, searching MusicBrainz albums, browsing an artist's discography, or pasting a MusicBrainz release or release-group URL or MBID. On Spotify-sourced songs, **This Spotify album** applies across the owner's playlists (and saves a per-user override reused by future imports, sync passes, and Saved Albums re-imports for non-compilation albums), while **Only this song** changes just one row and is the default for compilations. Matched rows show "Matched by you", **Clear manual match** resets them to automatic matching, and **Add to MusicBrainz** (Harmony) now appears only while no album is found yet.
+- **Calmer admin health indicator:** Opening the top-bar health popover or visiting **Settings > Health** marks current problems seen per admin in that browser and calms the red or amber button into a quiet bell with a severity dot while issues remain open. The popover lists the worst three issues with severity chips, **New** markers, and direct **Fix** links; count changes on already-seen problems stay quiet, info-only notices start quiet, and new or returning broken and warning problems bring the button back. Narrow phones also keep the wide DroppedNeedle wordmark when Jam is absent.
+
+##### Fixed
+
+- **Spotify album matching:** Batch-prefetched MusicBrainz Spotify album URL relations (25 uncached albums per lookup, cached 30 days found and 1 day missing) before playlist imports, saved albums, and sync passes. Matched both release and release-group titles across edition notes, subtitles, trailing artist names, `&`/`and`, and apostrophes, added partial-ISRC checks for multi-track listings, allowed single-artist `Album + Compilation` groups when Spotify does not mark them as compilations, and tightened tie-breaking toward Official releases and stronger ISRC proof.
+- **Spotify sync compilations:** In **Whole albums** mode, songs left on a compilation (Spotify marks it as one, or MusicBrainz types its release group Compilation or Soundtrack or credits it to Various Artists) are now requested by themselves instead of as the whole compilation (@m18Roboshi, #1253). Classification is cached beside `rg_studio` with a single cached background release-group lookup for uncached groups, keeping proven studio albums whole and moved songs on the artist's own album.
+- **Concerts (JamBase, Ticketmaster, Skiddle):** Added a cached JamBase artist name fallback when a MusicBrainz ID lookup returns HTTP 400 `identifier_invalid` (7-day cache for followed artists, 30-day negative cache for library-only artists, rejecting conflicting MBIDs and ambiguous homonyms, handling merged/deleted tombstones and optional TBA start dates). Paced JamBase by actual 2xx billed calls instead of total attempts and seeded the 20-hour window from SQLite on startup so restarts and settings kicks cannot double-spend. Upgraded shared concert name matching across JamBase, Ticketmaster, and Skiddle to preserve Unicode letters, fold diacritics and typographic punctuation, keep symbol-prefixed names like `$NOT` distinct, veto ambiguous Ticketmaster homonyms, cap duplicate Skiddle IDs, and validate `YYYY-MM-DD` dates consistently.
+- **Wanted held-copy links:** Still-hunting album rows waiting on held files now show **Held copy waiting** instead of an overdue retry time (@m18Roboshi, #1248). Owners and admins get a **Review held copy** button that opens `/downloads?held=<id>#queue-to-decide` filtered straight to that entry (even past the first page or with no download client configured, with **Show all held files** to clear), while non-admin co-requesters see "waiting on requester's held copy".
+- **Player bar meta row:** Prevented the tracking chip and genre pill from overflowing into the track count on tight rows by allowing the queue label to ellipsize, capping or hiding the genre pill to fit, and collapsing the scrobble chip to a clock icon with tooltip and screen-reader label.
+
+… [read the rest](https://github.com/DroppedNeedle/DroppedNeedle/releases/tag/v3.6.1)
+
 ## 3.6.0
 
 ### Upstream [3.6.0](https://github.com/DroppedNeedle/DroppedNeedle/releases/tag/v3.6.0)
